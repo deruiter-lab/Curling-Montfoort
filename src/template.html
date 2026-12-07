@@ -378,8 +378,9 @@ function renderStand() {
         const l = w === r.geel ? r.rood : r.geel;
         items.push([2 * g.rank - 1, tn(w)], [2 * g.rank, tn(l)]);
       }
-      html += `<div class="card"><h3>Eindrangschikking na finales</h3><ol class="final-list">${items.map(([p, n]) => `<li><b>${p}.</b><span>${esc(n)}</span></li>`).join('')}</ol><p class="hint">Winnaar van de finale om plaats 1 en 2 wordt eerste, enzovoort. Bij een gelijkspel in een finale beslist de totaalstand.</p></div>`;
-      text += 'Eindrangschikking\n' + items.map(([p, n]) => `${p}. ${n}`).join('\n');
+      // ranglijst pas tonen zodra er minstens één finale gespeeld is
+      if (fins.some(done)) html += `<div class="card"><h3>Ranglijst</h3><ol class="final-list">${items.map(([p, n]) => `<li><b>${p}.</b><span>${esc(n)}</span></li>`).join('')}</ol><p class="hint">Winnaar van de finale om plaats 1 en 2 wordt eerste, enzovoort. Bij een gelijkspel in een finale beslist de totaalstand.</p></div>`;
+      if (fins.some(done)) text += 'Ranglijst\n' + items.map(([p, n]) => `${p}. ${n}`).join('\n');
     } else html += table(totals, tn, 'Totaalstand beide poules');
   } else {
     const rows = CM.standings(pl.teams.map((_, i) => i), teamMatches(pl));

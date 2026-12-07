@@ -10,6 +10,7 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.036 | 7 dec 2026 | Stand (poules + finales): 'Eindrangschikking na finales' heet nu 'Ranglijst' en verschijnt pas zodra er een finale gespeeld is |
 | 1.035 | 4 dec 2026 | Ingesproken uitleg versie 3 opnieuw opgenomen met overal dezelfde stem (geen klemtoon-aanpassingen), alleen pauzes |
 | 1.034 | 4 dec 2026 | Nieuwe ingesproken uitleg (versie 3): teksten van Jos, met klemtoon en pauzes; trekker en startplek bij Veilig |
 | 1.033 | 4 dec 2026 | Veiligheid: startplek glad door natte schoenzolen? Droogtrekken met de trekker (complete spelregels en snelstart-kaartje) |
