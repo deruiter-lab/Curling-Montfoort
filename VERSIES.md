@@ -10,6 +10,7 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.039 | 19 dec 2026 | Ingesproken uitleg: 'Schuiven, niet gooien' en 'Tellen' opnieuw opgenomen. Roller: je krijgt zelf geen punten, de tegenpartij wel (geen 'strafpunten' meer); Tellen: alleen het winnende team krijgt punten, en tijd om = lopende beurt afmaken. Nieuwe opnames worden bij een update altijd vers opgehaald |
 | 1.038 | 19 dec 2026 | Nieuwe houdingen van de spelleider: scorebord, stop, denkt, schouders ophalen, horloge en beker. Scorehulp reageert met passende houding (nulscore, roller, ongedaan maken, tijd om); snelstart 'Veilig' toont de stop-hand; stand toont de beker als alle wedstrijden gespeeld zijn. Portret en hurkende houding staan klaar voor later |
 | 1.037 | 19 dec 2026 | Testfeedback: 'Speeltijd' licht op in de inhoudsbalk; startscherm past op kleine telefoons, nieuwe welkomsttekst; Tellen: alleen de winnaar krijgt punten, max. 5 per beurt; roller: zelf geen punten, tegenpartij 2 of 4 (geen 'strafpunten' meer); bij elk telvoorbeeld en in de scorehulp staat wie de volgende beurt begint |
 | 1.036 | 7 dec 2026 | Stand (poules + finales): 'Eindrangschikking na finales' heet nu 'Ranglijst' en verschijnt pas zodra er een finale gespeeld is |
