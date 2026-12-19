@@ -358,6 +358,7 @@ function renderStand() {
   if (!pl) { el.innerHTML = `<div class="card empty">Kies eerst een opzet bij <a href="#opzet">Opzet</a>.</div>`; return; }
   const played = pl.slots.flat().filter(done).length, all = pl.slots.flat().length;
   let html = `<h2>Stand</h2><p class="hint" style="margin-bottom:12px">${played} van ${all} wedstrijden gespeeld.</p>`;
+  if (all && played === all) html += `<div class="coach" style="margin:0 0 14px"><img src="img/beker.webp" alt=""><div class="bubble">Alle wedstrijden zijn gespeeld. Gefeliciteerd aan de winnaars, en bedankt allemaal voor het sportieve spel!</div></div>`;
   const tn = i => pl.teams[i].name;
   let text = '';
   if (pl.mode === 'hussel') {

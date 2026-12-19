@@ -83,7 +83,7 @@ const lbl = (icon, t) => icon + '<span>' + t + '</span>';
 }
 
 // ---------- scorehulp ----------
-let step = { s: 'who' }, flash = '', tick = 0, pose = 'bezem';
+let step = { s: 'who' }, flash = '', tick = 0, pose = 'scorebord';
 const H = () => { S.hulp = S.hulp || { cur: 'vrij', games: {}, dur: 20 }; return S.hulp; };
 const hg = k => { const h = H(); return h.games[k] = h.games[k] || { b: [], acc: 0, since: null }; };
 const CN = { g: 'Geel', r: 'Rood' };
@@ -135,7 +135,7 @@ function renderScore() {
       <div class="tm g"><div class="who"><span class="mini g"></span><span>${esc(nm.g)}${nm.gs ? `<small>${esc(nm.gs)}</small>` : ''}</span></div><div class="pts">${c.g}</div></div>
       <div class="tm r"><div class="who"><span class="mini r"></span><span>${esc(nm.r)}${nm.rs ? `<small>${esc(nm.rs)}</small>` : ''}</span></div><div class="pts">${c.r}</div></div>
     </div>
-    <div class="coach"><img src="img/${pose}.webp" alt=""><div class="bubble">${flash || (st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
+    <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
     <div class="next" style="margin-top:10px"><span class="mini ${c.starter}"></span>${esc(nm[c.starter])} begint beurt ${st.b.length + 1}</div>
     <div class="timer ${over ? 'over' : ''}"><span class="clock" id="clock">${mmss(ms)}</span>
       ${st.since || st.acc ? `<button data-a="tstart">${st.since ? 'Pauze' : 'Verder'}</button><button data-a="treset">Reset</button>` : `${game ? '' : '<button class="sq" data-a="dmin" aria-label="Minuut minder">−</button><button class="sq" data-a="dplus" aria-label="Minuut meer">+</button>'}<button data-a="tstart">Start tijd</button>`}
@@ -145,14 +145,14 @@ function renderScore() {
       <div class="actions"><button data-a="undo">Laatste beurt ongedaan maken</button></div>` : ''}
     ${game ? `<div class="actions"><button class="primary" data-a="save" ${st.b.length ? '' : 'disabled'}>Uitslag in schema zetten (${c.g} – ${c.r})</button><a class="btn" href="#schema">Naar schema</a></div>${done(game) ? `<p class="hint">In het schema staat nu ${game.sg} – ${game.sr}.</p>` : ''}` : `<div class="actions"><button data-a="new" ${st.b.length ? '' : 'disabled'}>Nieuwe wedstrijd</button></div>`}
   </div>`;
-  const pk = $('#pick'); if (pk) pk.onchange = () => { H().cur = pk.value; step = { s: 'who' }; flash = ''; pose = 'bezem'; save(); renderScore(); };
+  const pk = $('#pick'); if (pk) pk.onchange = () => { H().cur = pk.value; step = { s: 'who' }; flash = ''; pose = 'scorebord'; save(); renderScore(); };
   $('#score').querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
   clearInterval(tick);
   if (st.since) tick = setInterval(() => {
     if (view() !== 'score') return clearInterval(tick);
     const m = left(st), cl = $('#clock'); if (!cl) return;
     cl.textContent = mmss(m);
-    if (m <= 0 && !cl.parentNode.classList.contains('over')) { cl.parentNode.classList.add('over'); $('#tmsg').textContent = 'Tijd om: maak deze beurt nog af.'; }
+    if (m <= 0 && !cl.parentNode.classList.contains('over')) { cl.parentNode.classList.add('over'); $('#tmsg').textContent = 'Tijd om: maak deze beurt nog af.'; if (!flash && $('#coachimg')) $('#coachimg').src = 'img/horloge.webp'; }
   }, 500);
 }
 
@@ -161,7 +161,7 @@ function act(a) {
   const add = b => {
     st.b.push(b); const c = calcBeurten(st.b), e = c.log[c.log.length - 1];
     flash = e.t === 'win' ? `Mooi! ${esc(nm[e.to])} krijgt ${e.pts} punten en begint de volgende beurt.` : e.t === 'roller' ? `Roller van ${esc(nm[e.c])}! ${esc(nm[e.to])} krijgt ${e.pts} punten. ${esc(nm[e.c])} begint.` : 'Nulscore: niemand krijgt punten. Hetzelfde team begint opnieuw.';
-    pose = e.t === 'win' ? 'juicht' : e.t === 'roller' ? 'uitleg' : 'meet';
+    pose = e.t === 'win' ? 'juicht' : e.t === 'roller' ? 'stop' : 'schouders';
     step = { s: 'who' }; save();
   };
   if (a.startsWith('win-')) step = { s: 'n', c: a[4] };
@@ -171,12 +171,12 @@ function act(a) {
   else if (a.startsWith('rc-')) step = { s: 'rs', c: a[3] };
   else if (a.startsWith('rs-')) add({ t: 'roller', c: step.c, s: +a.slice(3) });
   else if (a === 'back') step = { s: 'who' };
-  else if (a === 'undo') { st.b.pop(); flash = 'Laatste beurt is weggehaald.'; pose = 'uitleg'; step = { s: 'who' }; save(); }
+  else if (a === 'undo') { st.b.pop(); flash = 'Laatste beurt is weggehaald.'; pose = 'denkt'; step = { s: 'who' }; save(); }
   else if (a === 'tstart') { if (st.since) { st.acc += Date.now() - st.since; st.since = null; } else st.since = Date.now(); save(); }
   else if (a === 'treset') { st.acc = 0; st.since = null; save(); }
   else if (a === 'dmin') { h.dur = Math.max(5, h.dur - 1); save(); }
   else if (a === 'dplus') { h.dur = Math.min(60, h.dur + 1); save(); }
-  else if (a === 'new') { h.games.vrij = { b: [], acc: 0, since: null }; flash = ''; save(); }
+  else if (a === 'new') { h.games.vrij = { b: [], acc: 0, since: null }; flash = ''; pose = 'scorebord'; save(); }
   else if (a === 'save') { const g = curGame(), c = calcBeurten(st.b); g.sg = c.g; g.sr = c.r; flash = 'Uitslag staat in het schema.'; pose = 'juicht'; save(); renderNav(); }
   renderScore();
 }
