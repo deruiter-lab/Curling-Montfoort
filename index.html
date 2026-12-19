@@ -293,7 +293,7 @@ svg.hs .glow{animation:cmglow 1.6s ease-in-out infinite}
 .flash{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#E3F4E9,#0f3320);font-weight:600}
 .log{list-style:none;padding:0;margin:8px 0 0}
 .log li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
-.log li span:last-child{white-space:nowrap;font-weight:700}
+.log li span{overflow-wrap:anywhere}.log li span:last-child{font-weight:700;text-align:right;max-width:50%}
 .mini{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #6b7186;vertical-align:-2px}
 .mini.g{background:var(--yel)}.mini.r{background:var(--red)}
 .game .help{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;min-height:40px;font-size:14px;color:var(--accent);background:transparent}
@@ -369,7 +369,8 @@ body.on-start main{padding-bottom:6px}
 .listen{padding-left:8px}
 .welcome{display:grid;grid-template-rows:1fr 1fr auto}
 #v-start .choice{align-content:start}
-.mini,.sdot{width:18px;height:18px;vertical-align:-4px}
+.mini,.sdot{width:18px;height:18px;flex:none;vertical-align:-4px}
+.tm .who>span:last-child,.next,.side .nm{overflow-wrap:anywhere}
 
 /* startscherm op kleine telefoons: lagere keuzeknoppen, samen even hoog */
 #v-start .welcome.compact{gap:10px}
@@ -446,7 +447,7 @@ body.on-start main{padding-bottom:6px}
     <div class="actions"><a class="btn primary snelbtn" href="#regels">Naar de complete spelregels</a></div>
   </section>
 
-  <section id="v-score"><div id="score"></div></section>
+  <section id="v-score"><div id="t-score"></div></section>
 
   <section id="v-regels">
     <div class="rhead">
@@ -561,9 +562,9 @@ body.on-start main{padding-bottom:6px}
     <div class="actions"><button id="reset">Nieuw toernooi (alles wissen)</button></div>
   </section>
 
-  <section id="v-teams"><div id="teams"></div></section>
-  <section id="v-schema"><div id="schema"></div></section>
-  <section id="v-stand"><div id="stand"></div></section>
+  <section id="v-teams"><div id="t-teams"></div></section>
+  <section id="v-schema"><div id="t-schema"></div></section>
+  <section id="v-stand"><div id="t-stand"></div></section>
 </main>
 <script>
 // Rekenkern Curling Montfoort toernooi
@@ -670,6 +671,28 @@ const CM = (() => {
       if (gb < ga || (gb === ga && (r[m.b] || 0) > (r[m.a] || 0))) { geel = m.b; rood = m.a; }
       g[geel] = (g[geel] || 0) + 1; r[rood] = (r[rood] || 0) + 1;
       m.geel = geel; m.rood = rood;
+    }
+    // bijschaven: niemand meer dan 1 keer vaker geel dan rood (of andersom)
+    const ms = slots.flat(), d = t => (g[t] || 0) - (r[t] || 0), ids = [...new Set(ms.flatMap(m => [m.a, m.b]))];
+    for (let guard = 0; guard < 200; guard++) {
+      const hi = ids.find(t => d(t) >= 2), from = hi ?? ids.find(t => d(t) <= -2);
+      if (from === undefined) break;
+      const up = hi !== undefined, seen = { [from]: null }, queue = [from]; let end;
+      while (queue.length && end === undefined) {
+        const t = queue.shift();
+        for (const m of ms) {
+          const a = up ? m.geel : m.rood, b = up ? m.rood : m.geel;
+          if (a !== t || b in seen) continue;
+          seen[b] = m; queue.push(b);
+          if (up ? d(b) < 0 : d(b) > 0) { end = b; break; }
+        }
+      }
+      if (end === undefined) break;
+      for (let t = end; seen[t]; ) {
+        const m = seen[t], prev = up ? m.geel : m.rood;
+        g[m.geel]--; r[m.rood]--; [m.geel, m.rood] = [m.rood, m.geel]; g[m.geel] = (g[m.geel] || 0) + 1; r[m.rood] = (r[m.rood] || 0) + 1;
+        t = prev;
+      }
     }
     return slots;
   }
@@ -858,11 +881,28 @@ const P = () => nameList().length || S.np;
 const laneName = l => l === 'blauw' ? 'Blauwe baan' : 'Rode baan';
 const hm = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const toMin = t => { const [h, m] = (t || '19:00').split(':').map(Number); return h * 60 + m; };
-const hasScores = () => S.plan && S.plan.slots.some(sl => sl.some(g => g.sg != null || g.sr != null));
+const hasScores = () => !!S.plan && S.plan.slots.some(sl => sl.some(g => g.sg != null || g.sr != null));
+// scorehulp per wedstrijd uit het schema (sleutel g0, g1, …); 'vrij' staat los van het toernooi
+const hulpUsed = x => !!x && (x.b.length > 0 || x.acc > 0 || !!x.since);
+const hulpPlan = () => Object.keys((S.hulp && S.hulp.games) || {}).filter(k => k !== 'vrij' && hulpUsed(S.hulp.games[k]));
+const started = () => hasScores() || hulpPlan().length > 0;
+function clearHulp() { if (S.hulp) { for (const k of Object.keys(S.hulp.games)) if (k !== 'vrij') delete S.hulp.games[k]; S.hulp.cur = 'vrij'; } freshHulp(); }
+function freshHulp() { step = { s: 'who' }; flash = ''; pose = 'scorebord'; }
+// aantal banen van het gekozen toernooi (niet van de knoppen bij Opzet)
+const planLanes = pl => pl.lanes || +String(pl.key).split('|')[6] || S.lanes;
+const oneLane = pl => planLanes(pl) === 1 || pl.v.lanesUsed < 2; // één baan: welke kleur bepaalt de verhuurder
+// namen die na het kiezen zijn ingevuld of verbeterd: meteen overnemen als het aantal klopt
+function syncNames() {
+  const pl = S.plan, n = nameList(); if (!pl) return;
+  const nu = n.length ? n : S.np === pl.players.length ? players() : null;
+  if (nu && nu.length === pl.players.length && nu.some((x, i) => x !== pl.players[i])) { pl.players = nu; save(); }
+}
 
 // ---------- Opzet ----------
 function renderOpzet() {
   $('#np').value = P(); $('#np').disabled = nameList().length > 0;
+  $('#reset').textContent = S.confirm === 'reset' ? 'Zeker weten? Klik nogmaals om alles te wissen' : 'Nieuw toernooi (alles wissen)';
+  $('#minus').disabled = $('#plus').disabled = nameList().length > 0;
   $('#np-hint').textContent = nameList().length ? `${P()} namen ingevoerd` : 'Minimaal 4 spelers (2 teams van 2), maximaal 40.';
   if ($('#names').value !== S.names) $('#names').value = S.names; $('#start').value = S.start;
   document.querySelectorAll('#lanes button').forEach(b => b.classList.toggle('on', +b.dataset.l === S.lanes));
@@ -871,7 +911,7 @@ function renderOpzet() {
   if (p < 4) { box.innerHTML = `<div class="card empty">Met minder dan 4 spelers is er geen toernooi mogelijk. Gebruik de spelregels en speel vrij.</div>`; return; }
   if (p > CM.MAXP) { box.innerHTML = `<div class="card empty">Maximaal ${CM.MAXP} spelers (8 teams van 5).</div>`; return; }
   const vs = CM.variants(p, S.lanes, S.mins);
-  if (!vs.length) { box.innerHTML = `<div class="card empty">Geen passende opzet voor ${p} spelers op ${S.lanes} baan in ${S.mins} minuten.${S.lanes === 1 ? ' Kies 2 banen of een langere toernooiduur.' : ' Kies een langere toernooiduur.'}</div>`; return; }
+  if (!vs.length) { box.innerHTML = `<div class="card empty">Geen passende opzet voor ${p} spelers op ${S.lanes === 1 ? '1 baan' : S.lanes + ' banen'} in ${S.mins} minuten.${S.lanes === 1 ? ' Kies 2 banen of een langere toernooiduur.' : ' Kies een langere toernooiduur.'}</div>`; return; }
   const main = vs.filter(v => v.kind !== 'hussel' || v.N === 2).slice(0, 3);
   const hus = vs.find(v => v.kind === 'hussel' && !main.includes(v));
   const list = hus ? [...main, hus] : main;
@@ -884,7 +924,7 @@ function renderOpzet() {
     if (v.kind === 'poule') notes.push(`Elke baan een eigen poule van ${v.N / 2}.` + (v.fin ? ' Daarna finales voor alle plaatsen; de finale om plek 1 als laatste.' : ''));
     if (S.lanes === 2 && v.lanesUsed < 2) notes.push('Er kan maar één wedstrijd tegelijk: een tweede baan is niet nodig.');
     if (v.dur < 10) notes.push('Korte wedstrijden (9 min): het kan niet langer met deze groep en tijd.');
-    const warn = sel ? '' : (S.confirm === key(v) ? `<div class="warn">Er zijn al uitslagen ingevoerd. Die worden gewist. Klik nogmaals om door te gaan.</div>` : '');
+    const warn = sel ? '' : (S.confirm === key(v) ? `<div class="warn">Er zijn al uitslagen of beurten ingevoerd. Die worden gewist. Klik nogmaals om door te gaan.</div>` : '');
     return `<div class="var ${i === 0 ? 'best' : ''}">
       <div class="hd"><h3>${esc(v.label)}</h3><span class="badge ${i === 0 ? '' : 'alt'}">${i === 0 ? 'Aanbevolen' : v.kind === 'hussel' && v.N > 2 ? 'Alternatief voor kleine groep' : 'Alternatief'}</span></div>
       <div class="big">${v.rounds} × ${v.dur} min</div>
@@ -900,20 +940,20 @@ const key = v => [v.kind, v.N, v.k || '', v.fin || '', v.rounds, P(), S.lanes, S
 function pick(v) {
   const k = key(v);
   if (S.plan && S.plan.key === k) { go('schema'); return; }
-  if (hasScores() && S.confirm !== k) { S.confirm = k; renderOpzet(); return; }
+  if (started() && S.confirm !== k) { S.confirm = k; renderOpzet(); return; }
   const b = CM.build(v, players());
-  S.plan = { key: k, v, players: players(), ...b }; S.confirm = null;
+  S.plan = { key: k, lanes: S.lanes, v, players: players(), ...b }; S.confirm = null; clearHulp();
   save(); render(); go(b.mode === 'hussel' ? 'schema' : 'teams');
 }
 
 // ---------- Teams ----------
 function renderTeams() {
-  const el = $('#teams'), pl = S.plan;
+  const el = $('#t-teams'), pl = S.plan;
   if (!pl) { el.innerHTML = `<div class="card empty">Kies eerst een opzet bij <a href="#opzet">Opzet</a>.</div>`; return; }
   if (pl.mode === 'hussel') {
     el.innerHTML = `<div class="card"><h2>Husselvorm</h2><p>Er zijn geen vaste teams. Bij elke speelronde stelt de app nieuwe teams samen, zodat iedereen zoveel mogelijk met andere spelers speelt. De teams per ronde staan bij <a href="#schema">Schema</a>.</p>
       <h3>Spelers (${pl.players.length})</h3><div class="chips">${pl.players.map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>
-      <div class="actions"><button id="rehus" ${hasScores() ? 'disabled' : ''}>Opnieuw husselen</button></div>${hasScores() ? '<p class="hint">Husselen kan niet meer nadat er uitslagen zijn ingevoerd.</p>' : ''}</div>`;
+      <div class="actions"><button id="rehus" ${started() ? 'disabled' : ''}>Opnieuw husselen</button></div>${started() ? '<p class="hint">Husselen kan niet meer nadat er uitslagen of beurten zijn ingevoerd.</p>' : ''}</div>`;
     const rb = $('#rehus'); if (rb) rb.onclick = () => { Object.assign(pl, CM.build(pl.v, pl.players)); save(); render(); };
     return;
   }
@@ -925,10 +965,10 @@ function renderTeams() {
   let html = `<h2>Teams</h2><p class="hint" style="margin-bottom:12px">Tik op een teamnaam om die te wijzigen.</p>`;
   if (poules) for (const p of [0, 1]) html += `<h3><span class="dot d-${p ? 'rood' : 'blauw'}"></span>Poule ${p ? 'Rode' : 'Blauwe'} baan</h3><div class="grid2">${pl.teams.map((t, i) => t.poule === p ? card(t, i) : '').join('')}</div>`;
   else html += `<div class="grid2">${pl.teams.map(card).join('')}</div>`;
-  html += `<div class="actions"><button id="reteam" ${hasScores() ? 'disabled' : ''}>Spelers opnieuw verdelen</button></div>${hasScores() ? '<p class="hint">Opnieuw verdelen kan niet meer nadat er uitslagen zijn ingevoerd.</p>' : ''}`;
+  html += `<div class="actions"><button id="reteam" ${started() ? 'disabled' : ''}>Spelers opnieuw verdelen</button></div>${started() ? '<p class="hint">Opnieuw verdelen kan niet meer nadat er uitslagen of beurten zijn ingevoerd.</p>' : ''}`;
   el.innerHTML = html;
   el.querySelectorAll('.tn').forEach(inp => inp.oninput = () => { pl.teams[+inp.dataset.t].name = inp.value || `Team ${+inp.dataset.t + 1}`; save(); });
-  el.querySelectorAll('.tn').forEach(inp => inp.onchange = () => render());
+  el.querySelectorAll('.tn').forEach(inp => inp.onchange = () => { inp.value = pl.teams[+inp.dataset.t].name; });
   const rt = $('#reteam'); if (rt) rt.onclick = () => {
     const names = pl.teams.map(t => t.name), poule = pl.teams.map(t => t.poule);
     const nt = CM.build(pl.v, pl.players).teams; nt.forEach((t, i) => { t.name = names[i]; t.poule = poule[i]; }); pl.teams = nt; save(); render();
@@ -954,9 +994,31 @@ function resolved(pl, g) {
   return geelCount(b) < geelCount(a) ? { geel: b, rood: a } : { geel: a, rood: b };
 }
 
+// finales horen bij twee vaste finalisten. Verandert een poule-uitslag de finalisten, dan wordt de uitslag
+// (met beurten) van het oude tweetal apart gezet; komt dat tweetal terug, dan komt de uitslag ook terug.
+function syncFinals() {
+  const pl = S.plan; if (!pl || pl.v.kind !== 'poule' || !pl.v.fin || !poulesDone(pl)) return;
+  for (const g of pl.slots.flat()) {
+    if (g.phase !== 'final') continue;
+    const r = resolved(pl, g), pk = r.geel + '-' + r.rood, hk = 'g' + g.id, games = S.hulp && S.hulp.games;
+    if (g.pk === pk) continue;
+    if (g.pk != null) {
+      g.old = g.old || {}; g.old[g.pk] = { sg: g.sg, sr: g.sr, h: (games && games[hk]) || null };
+      const o = g.old[pk] || {}; g.sg = o.sg ?? null; g.sr = o.sr ?? null;
+      if (games) { if (o.h) games[hk] = o.h; else delete games[hk]; }
+    }
+    g.pk = pk;
+  }
+  save();
+}
+// finale waarvan de uitslag opnieuw moet omdat de finalisten zijn veranderd
+const redo = g => g.phase === 'final' && !done(g) && Object.values(g.old || {}).some(o => o.sg != null && o.sr != null);
+const finSig = pl => pl.slots.flat().filter(g => g.phase === 'final').map(g => { const x = resolved(pl, g); return x.geel + '-' + x.rood; }).join();
+
 // ---------- Schema ----------
+
 function renderSchema() {
-  const el = $('#schema'), pl = S.plan;
+  const el = $('#t-schema'), pl = S.plan;
   if (!pl) { el.innerHTML = `<div class="card empty">Kies eerst een opzet bij <a href="#opzet">Opzet</a>.</div>`; return; }
   const v = pl.v, t0 = toMin(S.start) + CM.UITLEG;
   const name = (g, side) => {
@@ -966,13 +1028,14 @@ function renderSchema() {
     return `<span class="nm">${esc(pl.teams[r[side]].name)}</span>`;
   };
   let fin = 0;
-  const een = S.lanes === 1 || v.lanesUsed < 2; // één baan: welke kleur bepaalt de verhuurder
+  const een = oneLane(pl);
+  const redoR = poulesFlag ? pl.slots.flat().filter(redo).map(g => `${2 * g.rank - 1} en ${2 * g.rank}`) : [];
   const rows = pl.slots.map((sl, i) => {
     const s = t0 + i * (v.dur + v.w);
     const ph = sl[0].phase === 'final' ? `Finaleronde ${++fin}` : pl.mode === 'hussel' ? `Speelronde ${i + 1}` : `Ronde ${i + 1}`;
     return `<div class="slot"><div class="time">${hm(s)}<small>tot ${hm(s + v.dur)}</small></div><div><div class="phase">${ph}</div><div class="games">${sl.map(g => {
       const open = pl.mode === 'hussel' || resolved(pl, g).geel != null;
-      const fl = g.phase === 'final' ? `<div class="phase" style="padding:6px 12px 0">Om plaats ${2 * g.rank - 1} en ${2 * g.rank}</div>` : '';
+      const fl = g.phase === 'final' ? `${poulesFlag && redo(g) ? '<div class="phase" style="padding:6px 12px 0;color:var(--red)">Andere finalisten: uitslag opnieuw invullen</div>' : ''}<div class="phase" style="padding:6px 12px 0">Om plaats ${2 * g.rank - 1} en ${2 * g.rank}</div>` : '';
       const win = done(g) ? (g.sg > g.sr ? 'geel' : g.sr > g.sg ? 'rood' : '') : '';
       return `<div class="game">${een ? '' : `<div class="lane ${g.lane}">${laneName(g.lane)}</div>`}${fl}
         <div class="side ${win === 'geel' ? 'win' : ''}"><span class="stone s-geel" title="Geel"></span>${name(g, 'geel')}<input data-g="${g.id}" data-s="sg" inputmode="numeric" type="number" min="0" max="99" aria-label="Score geel" value="${g.sg ?? ''}" ${open ? '' : 'disabled'}></div>
@@ -980,16 +1043,24 @@ function renderSchema() {
     }).join('')}</div></div></div>`;
   }).join('');
   el.innerHTML = `<div class="card"><h2>Schema</h2>
-    <p class="hint">${hm(toMin(S.start))} uitleg (5 min) · wedstrijden van ${v.dur} min · wissel ${v.w} min. Geel begint met werpen. Een begonnen beurt mag na de tijd worden afgemaakt. Vul per wedstrijd de stenenpunten in.</p>
+    <p class="hint">${hm(toMin(S.start))} uitleg (5 min) · wedstrijden van ${v.dur} min · wissel ${v.w} min. Geel begint met werpen. Een begonnen beurt mag na de tijd worden afgemaakt. Vul per wedstrijd de stenenpunten in.</p>${redoR.length ? `<div class="warn" role="status">De finalisten zijn veranderd door een andere poule-uitslag. Vul de uitslag opnieuw in van de finale om plaats ${redoR.join(' en van de finale om plaats ')}.</div>` : ''}
     ${rows}</div>`;
-  el.querySelectorAll('[data-help]').forEach(b => b.onclick = () => { H().cur = 'g' + b.dataset.help; step = { s: 'who' }; flash = ''; save(); go('score'); });
+  pl.finSig = finSig(pl);
+  el.querySelectorAll('[data-help]').forEach(b => b.onclick = () => { H().cur = 'g' + b.dataset.help; freshHulp(); save(); go('score'); });
   el.querySelectorAll('input[data-g]').forEach(inp => inp.onchange = () => {
     const g = pl.slots.flat().find(x => x.id === +inp.dataset.g);
     const val = inp.value === '' ? null : Math.max(0, Math.min(99, Math.round(+inp.value)));
-    g[inp.dataset.s] = val; save(); renderNav();
+    g[inp.dataset.s] = val; inp.value = val ?? ''; save(); renderNav();
     // finales kunnen vrijkomen: schema opnieuw tekenen zonder focus te verliezen
-    const wasDone = poulesFlag; poulesFlag = pl.v.kind === 'poule' && poulesDone(pl);
-    if (poulesFlag !== wasDone) renderSchema(); else updateWin(inp, g);
+    const wasDone = poulesFlag, sig = pl.finSig; poulesFlag = pl.v.kind === 'poule' && poulesDone(pl);
+    if (g.phase === 'poule') syncFinals();
+    pl.finSig = finSig(pl); updateWin(inp, g);
+    if (poulesFlag !== wasDone || pl.finSig !== sig || g.phase === 'final') setTimeout(() => {
+      if (view() !== 'schema') return;
+      const f = document.activeElement, d = f && f.dataset && f.dataset.g ? { ...f.dataset } : null;
+      renderSchema(); renderNav();
+      const n = d && document.querySelector(`input[data-g="${d.g}"][data-s="${d.s}"]`); if (n) n.focus({ preventScroll: true });
+    });
   });
 }
 let poulesFlag = false;
@@ -1006,7 +1077,7 @@ function table(rows, nameOf, title) {
   </tbody></table>${S.plan.mode === 'team' ? `<p class="hint">Controle doelsaldo: som = ${total} ${total === 0 ? '<span class="ok">✓</span>' : '<span class="bad">klopt niet</span>'}</p>` : ''}</div>`;
 }
 function renderStand() {
-  const el = $('#stand'), pl = S.plan;
+  const el = $('#t-stand'), pl = S.plan;
   if (!pl) { el.innerHTML = `<div class="card empty">Kies eerst een opzet bij <a href="#opzet">Opzet</a>.</div>`; return; }
   const played = pl.slots.flat().filter(done).length, all = pl.slots.flat().length;
   let html = `<h2>Stand</h2><p class="hint" style="margin-bottom:12px">${played} van ${all} wedstrijden gespeeld.</p>`;
@@ -1104,7 +1175,7 @@ const lbl = (icon, t) => icon + '<span>' + t + '</span>';
   const play = i => {
     cur = i; audio.src = 'audio/snelstart-' + SEG[i][0] + '.mp3';
     center(SEG[i][1]);
-    audio.play().catch(() => stop()); mark();
+    audio.play().catch(e => { if (cur === i && e.name !== 'AbortError') stop(); }); mark(); // afgebroken door een volgende Luister-knop: niet stoppen
   };
   audio.addEventListener('playing', mark);
   audio.addEventListener('ended', () => { if (seq && cur < SEG.length - 1) setTimeout(() => seq && play(cur + 1), 450); else stop(); });
@@ -1156,9 +1227,9 @@ function sideNames(k) {
   if (k === 'vrij' || !pl) return { g: 'Geel', r: 'Rood', gs: '', rs: '' };
   const g = pl.slots.flat().find(x => 'g' + x.id === k); if (!g) return { g: 'Geel', r: 'Rood', gs: '', rs: '' };
   if (pl.mode === 'hussel') return { g: 'Team geel', r: 'Team rood', gs: g.geel.map(p => pl.players[p]).join(', '), rs: g.rood.map(p => pl.players[p]).join(', ') };
-  const rr = resolved(pl, g); return { g: pl.teams[rr.geel].name, r: pl.teams[rr.rood].name, gs: '', rs: '' };
+  const rr = resolved(pl, g); if (rr.geel == null) return { g: 'Geel', r: 'Rood', gs: '', rs: '' }; return { g: pl.teams[rr.geel].name, r: pl.teams[rr.rood].name, gs: '', rs: '' };
 }
-const curGame = () => { const k = H().cur; return k === 'vrij' || !S.plan ? null : S.plan.slots.flat().find(x => 'g' + x.id === k) || null; };
+const curGame = () => { const k = H().cur; return k === 'vrij' || !S.plan ? null : (gameList().find(({ g }) => 'g' + g.id === k) || {}).g || null; };
 const durMin = () => curGame() ? S.plan.v.dur : H().dur;
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const left = st => durMin() * 60000 - (st.acc + (st.since ? Date.now() - st.since : 0));
@@ -1169,7 +1240,7 @@ function renderScore() {
   const k = h.cur, st = hg(k), nm = sideNames(k), c = calcBeurten(st.b), game = curGame();
   const games = gameList();
   const picker = games.length ? `<select class="picker" id="pick" aria-label="Wedstrijd kiezen"><option value="vrij">Vrij spelen (zonder schema)</option>${games.map(({ g, i }) => {
-    const n = sideNames('g' + g.id); return `<option value="g${g.id}" ${k === 'g' + g.id ? 'selected' : ''}>${done(g) ? '✓ ' : ''}${S.plan.mode === 'hussel' ? 'Speelronde' : 'Ronde'} ${i + 1} · ${laneName(g.lane)} · ${esc(n.g)} – ${esc(n.r)}</option>`; }).join('')}</select>` : '';
+    const n = sideNames('g' + g.id); return `<option value="g${g.id}" ${k === 'g' + g.id ? 'selected' : ''}>${done(g) ? '✓ ' : ''}${S.plan.mode === 'hussel' ? 'Speelronde' : 'Ronde'} ${i + 1} · ${oneLane(S.plan) ? '' : laneName(g.lane) + ' · '}${esc(n.g)} – ${esc(n.r)}</option>`; }).join('')}</select>` : '';
   let ask = '';
   if (step.s === 'who') ask = `<h3>Beurt ${st.b.length + 1}: wie ligt het dichtst bij?</h3><div class="opts">
       <button class="g" data-a="win-g"><span class="mini g"></span>${esc(nm.g)}</button><button class="r" data-a="win-r"><span class="mini r"></span>${esc(nm.r)}</button>
@@ -1178,12 +1249,12 @@ function renderScore() {
   else if (step.s === 'rc') ask = `<h3>Wie gooide de roller?</h3><div class="opts"><button class="g" data-a="rc-g"><span class="mini g"></span>${esc(nm.g)}</button><button class="r" data-a="rc-r"><span class="mini r"></span>${esc(nm.r)}</button></div><div class="actions"><button data-a="back">‹ Terug</button></div>`;
   else if (step.s === 'rs') ask = `<h3>Met welke steen van ${esc(nm[step.c])}?</h3><div class="opts"><button data-a="rs-1">1e, 2e of 3e steen<small>tegenpartij 2 punten</small></button><button data-a="rs-4">4e (laatste) steen<small>tegenpartij 4 punten</small></button></div><div class="actions"><button data-a="back">‹ Terug</button></div>`;
   const ms = left(st), over = ms <= 0;
-  $('#score').innerHTML = `<div class="card"><h2>Scorehulp</h2>${picker}
+  $('#t-score').innerHTML = `<div class="card"><h2>Scorehulp</h2>${picker}
     <div class="board">
       <div class="tm g"><div class="who"><span class="mini g"></span><span>${esc(nm.g)}${nm.gs ? `<small>${esc(nm.gs)}</small>` : ''}</span></div><div class="pts">${c.g}</div></div>
       <div class="tm r"><div class="who"><span class="mini r"></span><span>${esc(nm.r)}${nm.rs ? `<small>${esc(nm.rs)}</small>` : ''}</span></div><div class="pts">${c.r}</div></div>
     </div>
-    <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
+    <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (over ? 'De tijd is om! Maak deze beurt nog af.' : st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
     <div class="next" style="margin-top:10px"><span class="mini ${c.starter}"></span>${esc(nm[c.starter])} begint beurt ${st.b.length + 1}</div>
     <div class="timer ${over ? 'over' : ''}"><span class="clock" id="clock">${mmss(ms)}</span>
       ${st.since || st.acc ? `<button data-a="tstart">${st.since ? 'Pauze' : 'Verder'}</button><button data-a="treset">Reset</button>` : `${game ? '' : '<button class="sq" data-a="dmin" aria-label="Minuut minder">−</button><button class="sq" data-a="dplus" aria-label="Minuut meer">+</button>'}<button data-a="tstart">Start tijd</button>`}
@@ -1193,14 +1264,14 @@ function renderScore() {
       <div class="actions"><button data-a="undo">Laatste beurt ongedaan maken</button></div>` : ''}
     ${game ? `<div class="actions"><button class="primary" data-a="save" ${st.b.length ? '' : 'disabled'}>Uitslag in schema zetten (${c.g} – ${c.r})</button><a class="btn" href="#schema">Naar schema</a></div>${done(game) ? `<p class="hint">In het schema staat nu ${game.sg} – ${game.sr}.</p>` : ''}` : `<div class="actions"><button data-a="new" ${st.b.length ? '' : 'disabled'}>Nieuwe wedstrijd</button></div>`}
   </div>`;
-  const pk = $('#pick'); if (pk) pk.onchange = () => { H().cur = pk.value; step = { s: 'who' }; flash = ''; pose = 'scorebord'; save(); renderScore(); };
-  $('#score').querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
+  const pk = $('#pick'); if (pk) pk.onchange = () => { H().cur = pk.value; freshHulp(); save(); renderScore(); };
+  $('#t-score').querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
   clearInterval(tick);
   if (st.since) tick = setInterval(() => {
     if (view() !== 'score') return clearInterval(tick);
     const m = left(st), cl = $('#clock'); if (!cl) return;
     cl.textContent = mmss(m);
-    if (m <= 0 && !cl.parentNode.classList.contains('over')) { cl.parentNode.classList.add('over'); $('#tmsg').textContent = 'Tijd om: maak deze beurt nog af.'; if (!flash && $('#coachimg')) $('#coachimg').src = 'img/horloge.webp'; }
+    if (m <= 0 && !cl.parentNode.classList.contains('over')) { flash = ''; renderScore(); }
   }, 500);
 }
 
@@ -1241,8 +1312,15 @@ function renderNav() {
 const VIEWS = ['start', 'snel', 'score', 'regels', 'opzet', 'teams', 'schema', 'stand'];
 function view() { const h = location.hash.slice(1); if (VIEWS.includes(h)) return h; if (/^r-/.test(h)) return 'regels'; return 'start'; }
 function go(v) { if (location.hash !== '#' + v) location.hash = v; else show(); }
+let prevView = null;
+const LEIDER = ['opzet', 'teams', 'schema', 'stand', 'score'];
 function show() {
-  const v = view();
+  const v = view(), from = prevView; prevView = v;
+  // ook bij een directe link het juiste menu tonen
+  if (LEIDER.includes(v)) S.role = 'leider'; else if (v === 'snel' || (v === 'regels' && !S.role)) S.role = 'speler';
+  if (v !== 'opzet') S.confirm = null; else if (from !== 'opzet') renderOpzet();
+  if (v === 'score' && from !== 'score') { flash = ''; pose = 'scorebord'; }
+
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   if (v === 'stand') renderStand(); if (v === 'schema') renderSchema(); if (v === 'teams') renderTeams(); if (v === 'score') renderScore(); if (v === 'snel') $('#qcards').dispatchEvent(new Event('scroll'));
@@ -1251,6 +1329,8 @@ function show() {
   document.body.classList.toggle('on-start', v === 'start');
   renderNav();
   if (!/^#r-/.test(location.hash)) window.scrollTo(0, 0);
+  // terug uit de scorehulp: naar de wedstrijd waar je vandaan komt
+  if (v === 'schema' && from === 'score') { const b = document.querySelector(`[data-help="${String(H().cur).slice(1)}"]`); if (b) b.closest('.game').scrollIntoView({ block: 'center' }); }
   if (v === 'start') requestAnimationFrame(fitStart);
 }
 // introductiescherm: spelleider zo groot dat de keuzeknoppen altijd onderin in beeld staan
@@ -1268,18 +1348,18 @@ function fitStart() {
 }
 window.addEventListener('resize', () => requestAnimationFrame(fitStart));
 if (document.fonts) document.fonts.ready.then(fitStart);
-function render() { renderOpzet(); renderNav(); poulesFlag = S.plan && S.plan.v.kind === 'poule' && poulesDone(S.plan); show(); }
+function render() { renderOpzet(); renderNav(); poulesFlag = !!S.plan && S.plan.v.kind === 'poule' && poulesDone(S.plan); show(); }
 
-$('#minus').onclick = () => { S.np = Math.max(2, P() - 1); save(); renderOpzet(); };
-$('#plus').onclick = () => { S.np = Math.min(40, P() + 1); save(); renderOpzet(); };
-$('#np').onchange = e => { S.np = Math.max(2, Math.min(40, +e.target.value || 2)); save(); renderOpzet(); };
-let nt; $('#names').oninput = e => { S.names = e.target.value; save(); clearTimeout(nt); nt = setTimeout(renderOpzet, 350); };
+$('#minus').onclick = () => { S.confirm = null; S.np = Math.max(2, P() - 1); save(); renderOpzet(); };
+$('#plus').onclick = () => { S.confirm = null; S.np = Math.min(40, P() + 1); save(); renderOpzet(); };
+$('#np').onchange = e => { S.confirm = null; S.np = Math.max(2, Math.min(40, Math.round(+e.target.value) || 2)); save(); renderOpzet(); };
+let nt; $('#names').oninput = e => { S.names = e.target.value; S.confirm = null; save(); syncNames(); clearTimeout(nt); nt = setTimeout(renderOpzet, 350); };
 $('#start').onchange = e => { S.start = e.target.value || '19:00'; save(); };
-document.querySelectorAll('#lanes button').forEach(b => b.onclick = () => { S.lanes = +b.dataset.l; save(); renderOpzet(); });
-document.querySelectorAll('#mins button').forEach(b => b.onclick = () => { S.mins = +b.dataset.m; save(); renderOpzet(); });
+document.querySelectorAll('#lanes button').forEach(b => b.onclick = () => { S.confirm = null; S.lanes = +b.dataset.l; save(); renderOpzet(); });
+document.querySelectorAll('#mins button').forEach(b => b.onclick = () => { S.confirm = null; S.mins = +b.dataset.m; save(); renderOpzet(); });
 $('#reset').onclick = () => {
-  if (hasScores() && S.confirm !== 'reset') { S.confirm = 'reset'; $('#reset').textContent = 'Zeker weten? Klik nogmaals om alles te wissen'; return; }
-  S = { np: 12, names: '', lanes: 1, mins: 60, start: '19:00', plan: null, confirm: null, role: S.role }; save(); $('#reset').textContent = 'Nieuw toernooi (alles wissen)'; render();
+  if ((S.plan || S.names.trim() || (S.hulp && Object.values(S.hulp.games).some(hulpUsed))) && S.confirm !== 'reset') { S.confirm = 'reset'; renderOpzet(); return; }
+  S = { np: 12, names: '', lanes: 1, mins: 60, start: '19:00', plan: null, confirm: null, role: S.role }; freshHulp(); save(); render();
 };
 
 // ---------- geluiden ----------
@@ -1350,6 +1430,9 @@ window.cmSwooshNow = (box, dir) => { box._quiet = Date.now() + 700; window.cmSwo
 // offline beschikbaar maken (alleen op de eigen website, niet in de Claude-weergave)
 if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (err) {} }
 window.addEventListener('hashchange', show);
+// tik op het tabblad waar je al bent: gewoon naar boven
+document.addEventListener('click', e => { const a = e.target.closest('#nav a, header .top'); if (a && a.getAttribute('href') === (location.hash || '#start')) { e.preventDefault(); window.scrollTo(0, 0); } });
+syncFinals();
 render();
 }
 </script>

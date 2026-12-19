@@ -4,7 +4,7 @@ Web-app voor Curling Montfoort (twee banen bij Boer Hans): een virtuele spelleid
 
 Online: https://deruiter-lab.github.io/Curling-Montfoort-app/
 
-- **Speluitleg**: snelstart-regels (5 kaartjes) en complete spelregels met geanimeerde telvoorbeelden en roller-animaties.
+- **Speluitleg**: snelstart-regels (6 kaartjes) en complete spelregels met geanimeerde telvoorbeelden en roller-animaties.
 - **Toernooi starten**: teamindeling, toernooischema (iedereen tegen iedereen, poules per baan met finales, husselvorm), scorehulp per wedstrijd en automatische stand.
 
 ## Gebruik

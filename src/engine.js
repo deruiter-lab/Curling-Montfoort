@@ -103,6 +103,28 @@ const CM = (() => {
       g[geel] = (g[geel] || 0) + 1; r[rood] = (r[rood] || 0) + 1;
       m.geel = geel; m.rood = rood;
     }
+    // bijschaven: niemand meer dan 1 keer vaker geel dan rood (of andersom)
+    const ms = slots.flat(), d = t => (g[t] || 0) - (r[t] || 0), ids = [...new Set(ms.flatMap(m => [m.a, m.b]))];
+    for (let guard = 0; guard < 200; guard++) {
+      const hi = ids.find(t => d(t) >= 2), from = hi ?? ids.find(t => d(t) <= -2);
+      if (from === undefined) break;
+      const up = hi !== undefined, seen = { [from]: null }, queue = [from]; let end;
+      while (queue.length && end === undefined) {
+        const t = queue.shift();
+        for (const m of ms) {
+          const a = up ? m.geel : m.rood, b = up ? m.rood : m.geel;
+          if (a !== t || b in seen) continue;
+          seen[b] = m; queue.push(b);
+          if (up ? d(b) < 0 : d(b) > 0) { end = b; break; }
+        }
+      }
+      if (end === undefined) break;
+      for (let t = end; seen[t]; ) {
+        const m = seen[t], prev = up ? m.geel : m.rood;
+        g[m.geel]--; r[m.rood]--; [m.geel, m.rood] = [m.rood, m.geel]; g[m.geel] = (g[m.geel] || 0) + 1; r[m.rood] = (r[m.rood] || 0) + 1;
+        t = prev;
+      }
+    }
     return slots;
   }
 

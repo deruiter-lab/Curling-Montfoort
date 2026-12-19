@@ -56,7 +56,7 @@ const lbl = (icon, t) => icon + '<span>' + t + '</span>';
   const play = i => {
     cur = i; audio.src = 'audio/snelstart-' + SEG[i][0] + '.mp3';
     center(SEG[i][1]);
-    audio.play().catch(() => stop()); mark();
+    audio.play().catch(e => { if (cur === i && e.name !== 'AbortError') stop(); }); mark(); // afgebroken door een volgende Luister-knop: niet stoppen
   };
   audio.addEventListener('playing', mark);
   audio.addEventListener('ended', () => { if (seq && cur < SEG.length - 1) setTimeout(() => seq && play(cur + 1), 450); else stop(); });
@@ -108,9 +108,9 @@ function sideNames(k) {
   if (k === 'vrij' || !pl) return { g: 'Geel', r: 'Rood', gs: '', rs: '' };
   const g = pl.slots.flat().find(x => 'g' + x.id === k); if (!g) return { g: 'Geel', r: 'Rood', gs: '', rs: '' };
   if (pl.mode === 'hussel') return { g: 'Team geel', r: 'Team rood', gs: g.geel.map(p => pl.players[p]).join(', '), rs: g.rood.map(p => pl.players[p]).join(', ') };
-  const rr = resolved(pl, g); return { g: pl.teams[rr.geel].name, r: pl.teams[rr.rood].name, gs: '', rs: '' };
+  const rr = resolved(pl, g); if (rr.geel == null) return { g: 'Geel', r: 'Rood', gs: '', rs: '' }; return { g: pl.teams[rr.geel].name, r: pl.teams[rr.rood].name, gs: '', rs: '' };
 }
-const curGame = () => { const k = H().cur; return k === 'vrij' || !S.plan ? null : S.plan.slots.flat().find(x => 'g' + x.id === k) || null; };
+const curGame = () => { const k = H().cur; return k === 'vrij' || !S.plan ? null : (gameList().find(({ g }) => 'g' + g.id === k) || {}).g || null; };
 const durMin = () => curGame() ? S.plan.v.dur : H().dur;
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const left = st => durMin() * 60000 - (st.acc + (st.since ? Date.now() - st.since : 0));
@@ -121,7 +121,7 @@ function renderScore() {
   const k = h.cur, st = hg(k), nm = sideNames(k), c = calcBeurten(st.b), game = curGame();
   const games = gameList();
   const picker = games.length ? `<select class="picker" id="pick" aria-label="Wedstrijd kiezen"><option value="vrij">Vrij spelen (zonder schema)</option>${games.map(({ g, i }) => {
-    const n = sideNames('g' + g.id); return `<option value="g${g.id}" ${k === 'g' + g.id ? 'selected' : ''}>${done(g) ? '✓ ' : ''}${S.plan.mode === 'hussel' ? 'Speelronde' : 'Ronde'} ${i + 1} · ${laneName(g.lane)} · ${esc(n.g)} – ${esc(n.r)}</option>`; }).join('')}</select>` : '';
+    const n = sideNames('g' + g.id); return `<option value="g${g.id}" ${k === 'g' + g.id ? 'selected' : ''}>${done(g) ? '✓ ' : ''}${S.plan.mode === 'hussel' ? 'Speelronde' : 'Ronde'} ${i + 1} · ${oneLane(S.plan) ? '' : laneName(g.lane) + ' · '}${esc(n.g)} – ${esc(n.r)}</option>`; }).join('')}</select>` : '';
   let ask = '';
   if (step.s === 'who') ask = `<h3>Beurt ${st.b.length + 1}: wie ligt het dichtst bij?</h3><div class="opts">
       <button class="g" data-a="win-g"><span class="mini g"></span>${esc(nm.g)}</button><button class="r" data-a="win-r"><span class="mini r"></span>${esc(nm.r)}</button>
@@ -130,12 +130,12 @@ function renderScore() {
   else if (step.s === 'rc') ask = `<h3>Wie gooide de roller?</h3><div class="opts"><button class="g" data-a="rc-g"><span class="mini g"></span>${esc(nm.g)}</button><button class="r" data-a="rc-r"><span class="mini r"></span>${esc(nm.r)}</button></div><div class="actions"><button data-a="back">‹ Terug</button></div>`;
   else if (step.s === 'rs') ask = `<h3>Met welke steen van ${esc(nm[step.c])}?</h3><div class="opts"><button data-a="rs-1">1e, 2e of 3e steen<small>tegenpartij 2 punten</small></button><button data-a="rs-4">4e (laatste) steen<small>tegenpartij 4 punten</small></button></div><div class="actions"><button data-a="back">‹ Terug</button></div>`;
   const ms = left(st), over = ms <= 0;
-  $('#score').innerHTML = `<div class="card"><h2>Scorehulp</h2>${picker}
+  $('#t-score').innerHTML = `<div class="card"><h2>Scorehulp</h2>${picker}
     <div class="board">
       <div class="tm g"><div class="who"><span class="mini g"></span><span>${esc(nm.g)}${nm.gs ? `<small>${esc(nm.gs)}</small>` : ''}</span></div><div class="pts">${c.g}</div></div>
       <div class="tm r"><div class="who"><span class="mini r"></span><span>${esc(nm.r)}${nm.rs ? `<small>${esc(nm.rs)}</small>` : ''}</span></div><div class="pts">${c.r}</div></div>
     </div>
-    <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
+    <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (over ? 'De tijd is om! Maak deze beurt nog af.' : st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
     <div class="next" style="margin-top:10px"><span class="mini ${c.starter}"></span>${esc(nm[c.starter])} begint beurt ${st.b.length + 1}</div>
     <div class="timer ${over ? 'over' : ''}"><span class="clock" id="clock">${mmss(ms)}</span>
       ${st.since || st.acc ? `<button data-a="tstart">${st.since ? 'Pauze' : 'Verder'}</button><button data-a="treset">Reset</button>` : `${game ? '' : '<button class="sq" data-a="dmin" aria-label="Minuut minder">−</button><button class="sq" data-a="dplus" aria-label="Minuut meer">+</button>'}<button data-a="tstart">Start tijd</button>`}
@@ -145,14 +145,14 @@ function renderScore() {
       <div class="actions"><button data-a="undo">Laatste beurt ongedaan maken</button></div>` : ''}
     ${game ? `<div class="actions"><button class="primary" data-a="save" ${st.b.length ? '' : 'disabled'}>Uitslag in schema zetten (${c.g} – ${c.r})</button><a class="btn" href="#schema">Naar schema</a></div>${done(game) ? `<p class="hint">In het schema staat nu ${game.sg} – ${game.sr}.</p>` : ''}` : `<div class="actions"><button data-a="new" ${st.b.length ? '' : 'disabled'}>Nieuwe wedstrijd</button></div>`}
   </div>`;
-  const pk = $('#pick'); if (pk) pk.onchange = () => { H().cur = pk.value; step = { s: 'who' }; flash = ''; pose = 'scorebord'; save(); renderScore(); };
-  $('#score').querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
+  const pk = $('#pick'); if (pk) pk.onchange = () => { H().cur = pk.value; freshHulp(); save(); renderScore(); };
+  $('#t-score').querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
   clearInterval(tick);
   if (st.since) tick = setInterval(() => {
     if (view() !== 'score') return clearInterval(tick);
     const m = left(st), cl = $('#clock'); if (!cl) return;
     cl.textContent = mmss(m);
-    if (m <= 0 && !cl.parentNode.classList.contains('over')) { cl.parentNode.classList.add('over'); $('#tmsg').textContent = 'Tijd om: maak deze beurt nog af.'; if (!flash && $('#coachimg')) $('#coachimg').src = 'img/horloge.webp'; }
+    if (m <= 0 && !cl.parentNode.classList.contains('over')) { flash = ''; renderScore(); }
   }, 500);
 }
 

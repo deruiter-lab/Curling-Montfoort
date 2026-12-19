@@ -40,7 +40,7 @@
 .flash{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#E3F4E9,#0f3320);font-weight:600}
 .log{list-style:none;padding:0;margin:8px 0 0}
 .log li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
-.log li span:last-child{white-space:nowrap;font-weight:700}
+.log li span{overflow-wrap:anywhere}.log li span:last-child{font-weight:700;text-align:right;max-width:50%}
 .mini{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #6b7186;vertical-align:-2px}
 .mini.g{background:var(--yel)}.mini.r{background:var(--red)}
 .game .help{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;min-height:40px;font-size:14px;color:var(--accent);background:transparent}
@@ -116,7 +116,8 @@ body.on-start main{padding-bottom:6px}
 .listen{padding-left:8px}
 .welcome{display:grid;grid-template-rows:1fr 1fr auto}
 #v-start .choice{align-content:start}
-.mini,.sdot{width:18px;height:18px;vertical-align:-4px}
+.mini,.sdot{width:18px;height:18px;flex:none;vertical-align:-4px}
+.tm .who>span:last-child,.next,.side .nm{overflow-wrap:anywhere}
 
 /* startscherm op kleine telefoons: lagere keuzeknoppen, samen even hoog */
 #v-start .welcome.compact{gap:10px}
