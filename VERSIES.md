@@ -10,6 +10,7 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.037 | 19 dec 2026 | Testfeedback: 'Speeltijd' licht op in de inhoudsbalk; startscherm past op kleine telefoons, nieuwe welkomsttekst; Tellen: alleen de winnaar krijgt punten, max. 5 per beurt; roller: zelf geen punten, tegenpartij 2 of 4 (geen 'strafpunten' meer); bij elk telvoorbeeld en in de scorehulp staat wie de volgende beurt begint |
 | 1.036 | 7 dec 2026 | Stand (poules + finales): 'Eindrangschikking na finales' heet nu 'Ranglijst' en verschijnt pas zodra er een finale gespeeld is |
 | 1.035 | 4 dec 2026 | Ingesproken uitleg versie 3 opnieuw opgenomen met overal dezelfde stem (geen klemtoon-aanpassingen), alleen pauzes |
 | 1.034 | 4 dec 2026 | Nieuwe ingesproken uitleg (versie 3): teksten van Jos, met klemtoon en pauzes; trekker en startplek bij Veilig |

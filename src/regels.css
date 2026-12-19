@@ -118,3 +118,5 @@ details[open] summary::after{content:"－"}
 .result b.ok{color:#2E7D32}.result b.no{color:#8a91a5}.result .hint2{display:block;margin-top:4px;color:var(--mute);font-size:14px}
 svg.hs .glow{animation:cmglow 1.6s ease-in-out infinite}
 @keyframes cmglow{0%,100%{opacity:.35}50%{opacity:.95}}
+
+.result .nxt{display:block;margin-top:6px}

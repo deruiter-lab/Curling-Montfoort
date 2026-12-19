@@ -160,7 +160,7 @@ function act(a) {
   const h = H(), st = hg(h.cur), nm = sideNames(h.cur);
   const add = b => {
     st.b.push(b); const c = calcBeurten(st.b), e = c.log[c.log.length - 1];
-    flash = e.t === 'win' ? `Mooi! ${esc(nm[e.to])} krijgt ${e.pts} punten.` : e.t === 'roller' ? `Roller! ${esc(nm[e.to])} krijgt ${e.pts} strafpunten, ${esc(nm[e.c])} begint.` : 'Nulscore: niemand krijgt punten. Hetzelfde team begint opnieuw.';
+    flash = e.t === 'win' ? `Mooi! ${esc(nm[e.to])} krijgt ${e.pts} punten en begint de volgende beurt.` : e.t === 'roller' ? `Roller van ${esc(nm[e.c])}! ${esc(nm[e.to])} krijgt ${e.pts} punten. ${esc(nm[e.c])} begint.` : 'Nulscore: niemand krijgt punten. Hetzelfde team begint opnieuw.';
     pose = e.t === 'win' ? 'juicht' : e.t === 'roller' ? 'uitleg' : 'meet';
     step = { s: 'who' }; save();
   };

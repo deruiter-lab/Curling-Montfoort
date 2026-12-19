@@ -423,12 +423,16 @@ function fitStart() {
   const intro = document.querySelector('.intro'), wel = document.querySelector('#v-start .welcome');
   if (!intro || view() !== 'start') return;
   const top = intro.getBoundingClientRect().top + window.scrollY;
-  const avail = window.innerHeight - top - wel.offsetHeight - 12;
-  const h = Math.max(220, Math.min(480, Math.round(avail)));
-  intro.style.setProperty('--ih', h + 'px');
-  intro.classList.toggle('compact', h < 330);
+  const bub = intro.querySelector('.bubble');
+  const need = () => bub.offsetTop + bub.offsetHeight; // tekstballon met knop Luister helemaal in beeld
+  const avail = () => window.innerHeight - top - wel.offsetHeight - 12;
+  const compact = on => [intro, wel].forEach(e => e.classList.toggle('compact', on));
+  compact(false);
+  if (avail() < Math.max(330, need())) compact(true);
+  intro.style.setProperty('--ih', Math.max(220, need(), Math.min(480, Math.round(avail()))) + 'px');
 }
 window.addEventListener('resize', () => requestAnimationFrame(fitStart));
+if (document.fonts) document.fonts.ready.then(fitStart);
 function render() { renderOpzet(); renderNav(); poulesFlag = S.plan && S.plan.v.kind === 'poule' && poulesDone(S.plan); show(); }
 
 $('#minus').onclick = () => { S.np = Math.max(2, P() - 1); save(); renderOpzet(); };

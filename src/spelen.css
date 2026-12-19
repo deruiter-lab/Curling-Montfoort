@@ -117,3 +117,8 @@ body.on-start main{padding-bottom:6px}
 .welcome{display:grid;grid-template-rows:1fr 1fr auto}
 #v-start .choice{align-content:start}
 .mini,.sdot{width:18px;height:18px;vertical-align:-4px}
+
+/* startscherm op kleine telefoons: lagere keuzeknoppen, samen even hoog */
+#v-start .welcome.compact{gap:10px}
+#v-start .welcome.compact .choice{padding:9px 16px 10px;min-height:0;gap:1px}
+#v-start .welcome.compact .choice b{font-size:20px}

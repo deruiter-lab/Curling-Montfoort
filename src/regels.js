@@ -28,14 +28,14 @@ function score(st) {
   return { c: v[0].c, n, pts: n + 1, v };
 }
 const nm = c => c === 'g' ? '<b class="g">Geel</b>' : '<b class="r">Rood</b>';
+const NXT = t => `<span class="nxt"><b>Volgende beurt:</b> ${t}.</span>`;
 function resultText(r, sc) {
-  if (r.zero === 'geen') return 'Geen enkele steen ligt voor meer dan de helft in de cirkel. <b>Nulscore</b>: niemand krijgt punten, hetzelfde team begint de volgende beurt.';
-  if (r.zero) return 'De dichtstbijzijnde gele en rode steen liggen precies even ver van het midden. <b>Nulscore</b>: niemand krijgt punten, hetzelfde team begint opnieuw.';
+  if (r.zero === 'geen') return 'Geen enkele steen ligt voor meer dan de helft in de cirkel. <b>Nulscore</b>: niemand krijgt punten.' + NXT('hetzelfde team begint opnieuw');
+  if (r.zero) return 'De dichtstbijzijnde gele en rode steen liggen precies even ver van het midden. <b>Nulscore</b>: niemand krijgt punten.' + NXT('hetzelfde team begint opnieuw');
   const parts = r.n === 1 ? 'alleen de winnende steen' : ['2', ...Array(r.n - 1).fill('1')].join(' + ');
-  const other = r.c === 'g' ? 'rood' : 'geel';
-  let t = `${nm(r.c)} wint de beurt: <b>${r.pts} punten</b> (${parts}). ${nm(r.c)} begint de volgende beurt, ${other} krijgt de laatste steen.`;
-  if (sc.edge) t = 'De gele steen bovenaan telt mee, de rode links niet. ' + `${nm(r.c)} wint: <b>${r.pts} punten</b>.`;
-  return t;
+  let t = `${nm(r.c)} wint de beurt: <b>${r.pts} punten</b> (${parts}).`;
+  if (sc.edge) t = 'De gele steen bovenaan telt mee, de rode links niet. ' + `${nm(r.c)} wint de beurt: <b>${r.pts} punten</b>.`;
+  return t + NXT(`${r.c === 'g' ? 'geel' : 'rood'} begint`);
 }
 
 // kunststof baan: lichte glans, vaste krasjes, rode zijranden, doorlopende middenlijn en T-lijn
@@ -209,9 +209,21 @@ document.getElementById('th-play').onclick = () => {
 
 // inhoudsbalk: markeer het onderdeel dat in beeld is
 { const links = [...document.querySelectorAll('.toc.steps a')], secs = links.map(a => document.getElementById(a.dataset.s));
-  const mark = () => { if (!secs[0].offsetParent) return; let cur = secs[0]; for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s; links.forEach(a => a.classList.toggle('cur', a.dataset.s === cur.id)); };
+  // aangetikt onderdeel blijft gemarkeerd tot de gebruiker zelf scrolt; onderaan de pagina is altijd het laatste onderdeel aan de beurt
+  let pinned = null;
+  const mark = () => {
+    if (!secs[0].offsetParent) return;
+    let cur = secs[0];
+    for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s;
+    if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) cur = secs[secs.length - 1];
+    if (pinned) cur = pinned;
+    links.forEach(a => a.classList.toggle('cur', a.dataset.s === cur.id));
+  };
+  links.forEach((a, i) => a.addEventListener('click', () => { pinned = secs[i]; mark(); }));
+  const free = e => { if (!e.target.closest || !e.target.closest('.toc.steps')) pinned = null; };
+  ['wheel', 'touchmove', 'mousedown', 'keydown'].forEach(t => window.addEventListener(t, free, { passive: true }));
   window.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
-  window.addEventListener('hashchange', () => setTimeout(mark, 30)); mark(); }
+  window.addEventListener('hashchange', () => { if (!/^#r-/.test(location.hash)) pinned = null; setTimeout(mark, 30); }); mark(); }
 
 // werp-animaties starten vanzelf zodra ze in beeld komen
 { const tb = document.querySelector('.throws'); let done = false;
