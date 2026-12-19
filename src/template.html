@@ -9,15 +9,15 @@
 <meta property="og:site_name" content="Curling Montfoort">
 <meta property="og:title" content="Curling Montfoort · Jouw virtuele spelleider">
 <meta property="og:description" content="Spelregels in het kort, toernooischema en stand bijhouden. Voor groepen die curlen bij Curling Montfoort.">
-<meta property="og:url" content="https://deruiter-lab.github.io/Curling-Montfoort-app/">
-<meta property="og:image" content="https://deruiter-lab.github.io/Curling-Montfoort-app/og-preview.jpg">
+<meta property="og:url" content="https://deruiter-lab.github.io/Curling-Montfoort/">
+<meta property="og:image" content="https://deruiter-lab.github.io/Curling-Montfoort/og-preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="De virtuele spelleider van Curling Montfoort">
 <meta property="og:locale" content="nl_NL">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://deruiter-lab.github.io/Curling-Montfoort-app/og-preview.jpg">
+<meta name="twitter:image" content="https://deruiter-lab.github.io/Curling-Montfoort/og-preview.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -25,9 +25,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Curling Montfoort">
 <title>Curling Montfoort Toernooi</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* lettertypen zelf meegeleverd (SIL Open Font License, zie fonts/) */
+@font-face{font-family:"Russo One";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/russo-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format("woff2")}
 /* VOICE: helder en praktisch, als het papieren scoreformulier aan de baan, maar dan slim.
    IDEA: het scorebord naast de curlingbaan: banen, stenen en het house.
    PICTURE: de tool zelf: voorstel-kaarten, schema met grote tijden, stand.
@@ -188,6 +193,7 @@ tr.top1 td.pl{color:var(--red)}
   <section id="v-schema"><div id="t-schema"></div></section>
   <section id="v-stand"><div id="t-stand"></div></section>
 </main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 %%ENGINE%%
 </script>
@@ -195,7 +201,8 @@ tr.top1 td.pl{color:var(--red)}
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY = 'cm-toernooi-v1';
+const VERSIE = '%%VER%%', TEST = /-test\//i.test(location.pathname); // testomgeving: eigen adres, eigen opslag
+const KEY = TEST ? 'cm-toernooi-test-v1' : 'curling-montfoort-v1';
 let S = { np: 12, names: '', lanes: 1, mins: 60, start: '19:00', plan: null, confirm: null };
 try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) S = { ...S, ...d, confirm: null }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -573,8 +580,12 @@ window.cmSwooshNow = (box, dir) => { box._quiet = Date.now() + 700; window.cmSwo
 // offline beschikbaar maken (alleen op de eigen website, niet in de Claude-weergave)
 if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (err) {} }
 window.addEventListener('hashchange', show);
+// versienummer op het startscherm; in de testomgeving ook een duidelijk label
+$('#versie').textContent = 'Versie ' + VERSIE + (TEST ? ' · testomgeving' : '');
+if (TEST) { document.body.classList.add('test'); document.title = 'TEST · ' + document.title; }
 // tik op het tabblad waar je al bent: gewoon naar boven
 document.addEventListener('click', e => { const a = e.target.closest('#nav a, header .top'); if (a && a.getAttribute('href') === (location.hash || '#start')) { e.preventDefault(); window.scrollTo(0, 0); } });
+setInterval(bewaakKlok, 1000);
 syncFinals();
 render();
 }

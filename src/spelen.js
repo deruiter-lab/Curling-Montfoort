@@ -111,9 +111,45 @@ function sideNames(k) {
   const rr = resolved(pl, g); if (rr.geel == null) return { g: 'Geel', r: 'Rood', gs: '', rs: '' }; return { g: pl.teams[rr.geel].name, r: pl.teams[rr.rood].name, gs: '', rs: '' };
 }
 const curGame = () => { const k = H().cur; return k === 'vrij' || !S.plan ? null : (gameList().find(({ g }) => 'g' + g.id === k) || {}).g || null; };
-const durMin = () => curGame() ? S.plan.v.dur : H().dur;
+const durOf = k => k === 'vrij' || !S.plan ? H().dur : S.plan.v.dur;
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const left = st => durMin() * 60000 - (st.acc + (st.since ? Date.now() - st.since : 0));
+const left = (st, k = H().cur) => durOf(k) * 60000 - (st.acc + (st.since ? Date.now() - st.since : 0));
+// laatste beurt is na het verstrijken van de tijd ingevoerd: wedstrijd klaar
+const klaar = st => st.b.length > 0 && !!st.b[st.b.length - 1].na && left(st) <= 0;
+
+// signaal als de tijd om is: drie tonen en (op Android) trillen, op elk scherm van de app
+function signaal() {
+  try { const a = audio(), t = a.currentTime + .05;
+    [0, .45, .9].forEach((d, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = i === 2 ? 1175 : 880;
+      const len = i === 2 ? .7 : .3; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.6, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + len);
+      o.connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + len + .05); }); } catch (err) {}
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 600]); } catch (err) {}
+}
+let toastT = 0;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 10000); }
+// let op alle lopende klokken (twee banen tegelijk), ook als een ander scherm open staat
+function bewaakKlok() {
+  if (!S.hulp) return; let loopt = false;
+  for (const [k, st] of Object.entries(S.hulp.games)) {
+    if (!st.since) continue;
+    const ms = left(st, k); if (ms > 0) { loopt = true; continue; }
+    if (st.om) continue;
+    st.om = true; save();
+    if (ms < -60000) continue; // app was lang dicht: geen signaal achteraf
+    signaal();
+    if (!(view() === 'score' && H().cur === k)) { const n = sideNames(k); toast(`De tijd is om: ${n.g} – ${n.r}. Maak de beurt nog af.`); }
+  }
+  schermAan(loopt);
+}
+// scherm niet laten uitvallen zolang er een klok loopt (anders geen signaal)
+let wl = null, wlBezig = false;
+async function schermAan(aan) {
+  if (!aan) { if (wl) { wl.release().catch(() => {}); wl = null; } return; }
+  if (wl || wlBezig || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+  wlBezig = true;
+  try { const l = await navigator.wakeLock.request('screen'); wl = l; l.addEventListener('release', () => { if (wl === l) wl = null; }); } catch (err) {}
+  wlBezig = false;
+}
 
 function renderScore() {
   const h = H();
@@ -123,23 +159,24 @@ function renderScore() {
   const picker = games.length ? `<select class="picker" id="pick" aria-label="Wedstrijd kiezen"><option value="vrij">Vrij spelen (zonder schema)</option>${games.map(({ g, i }) => {
     const n = sideNames('g' + g.id); return `<option value="g${g.id}" ${k === 'g' + g.id ? 'selected' : ''}>${done(g) ? '✓ ' : ''}${S.plan.mode === 'hussel' ? 'Speelronde' : 'Ronde'} ${i + 1} · ${oneLane(S.plan) ? '' : laneName(g.lane) + ' · '}${esc(n.g)} – ${esc(n.r)}</option>`; }).join('')}</select>` : '';
   let ask = '';
-  if (step.s === 'who') ask = `<h3>Beurt ${st.b.length + 1}: wie ligt het dichtst bij?</h3><div class="opts">
+  if (step.s === 'who') ask = `<h3>${klaar(st) ? 'Toch nog een beurt gespeeld? Wie ligt het dichtst bij?' : `Beurt ${st.b.length + 1}: wie ligt het dichtst bij?`}</h3><div class="opts">
       <button class="g" data-a="win-g"><span class="mini g"></span>${esc(nm.g)}</button><button class="r" data-a="win-r"><span class="mini r"></span>${esc(nm.r)}</button>
       <button data-a="zero">Nulscore<small>niemand, of even ver</small></button><button data-a="roller">Roller<small>steen rolde of kantelde</small></button></div>`;
   else if (step.s === 'n') ask = `<h3>Hoeveel ${step.c === 'g' ? 'gele' : 'rode'} stenen liggen op rij het dichtst bij?</h3><div class="opts">${[1, 2, 3, 4].map(n => `<button class="${step.c}" data-a="n-${n}">${n} ${n === 1 ? 'steen' : 'stenen'}<small>${n + 1} punten</small></button>`).join('')}</div><div class="actions"><button data-a="back">‹ Terug</button></div>`;
   else if (step.s === 'rc') ask = `<h3>Wie gooide de roller?</h3><div class="opts"><button class="g" data-a="rc-g"><span class="mini g"></span>${esc(nm.g)}</button><button class="r" data-a="rc-r"><span class="mini r"></span>${esc(nm.r)}</button></div><div class="actions"><button data-a="back">‹ Terug</button></div>`;
   else if (step.s === 'rs') ask = `<h3>Met welke steen van ${esc(nm[step.c])}?</h3><div class="opts"><button data-a="rs-1">1e, 2e of 3e steen<small>tegenpartij 2 punten</small></button><button data-a="rs-4">4e (laatste) steen<small>tegenpartij 4 punten</small></button></div><div class="actions"><button data-a="back">‹ Terug</button></div>`;
-  const ms = left(st), over = ms <= 0;
+  const ms = left(st), over = ms <= 0, af = klaar(st), inSchema = !!game && done(game) && game.sg === c.g && game.sr === c.r;
+  const slot = !af ? '' : !game ? `De tijd is om. Eindstand: ${c.g} – ${c.r}.` : inSchema ? 'De tijd is om en de uitslag staat in het schema.' : 'De tijd is om. Zet de uitslag in het schema.';
   $('#t-score').innerHTML = `<div class="card"><h2>Scorehulp</h2>${picker}
     <div class="board">
       <div class="tm g"><div class="who"><span class="mini g"></span><span>${esc(nm.g)}${nm.gs ? `<small>${esc(nm.gs)}</small>` : ''}</span></div><div class="pts">${c.g}</div></div>
       <div class="tm r"><div class="who"><span class="mini r"></span><span>${esc(nm.r)}${nm.rs ? `<small>${esc(nm.rs)}</small>` : ''}</span></div><div class="pts">${c.r}</div></div>
     </div>
-    <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (over ? 'De tijd is om! Maak deze beurt nog af.' : st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
-    <div class="next" style="margin-top:10px"><span class="mini ${c.starter}"></span>${esc(nm[c.starter])} begint beurt ${st.b.length + 1}</div>
+    <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (af ? slot : over ? 'De tijd is om! Maak deze beurt nog af.' : st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
+    <div class="next" style="margin-top:10px">${af ? `Wedstrijd afgelopen: ${c.g} – ${c.r}` : `<span class="mini ${c.starter}"></span>${esc(nm[c.starter])} begint beurt ${st.b.length + 1}`}</div>
     <div class="timer ${over ? 'over' : ''}"><span class="clock" id="clock">${mmss(ms)}</span>
       ${st.since || st.acc ? `<button data-a="tstart">${st.since ? 'Pauze' : 'Verder'}</button><button data-a="treset">Reset</button>` : `${game ? '' : '<button class="sq" data-a="dmin" aria-label="Minuut minder">−</button><button class="sq" data-a="dplus" aria-label="Minuut meer">+</button>'}<button data-a="tstart">Start tijd</button>`}
-      <span class="tmsg" id="tmsg">${over ? 'Tijd om: maak deze beurt nog af.' : ''}</span></div>
+      <span class="tmsg" id="tmsg">${af ? 'Tijd om.' : over ? 'Tijd om: maak deze beurt nog af.' : ''}</span></div>
     <div class="ask">${ask}</div>
     ${st.b.length ? `<h3 style="margin-top:16px">Beurten</h3><ul class="log">${c.log.map((e, i) => `<li><span>${i + 1}. ${e.t === 'zero' ? 'Nulscore' : e.t === 'roller' ? `Roller ${esc(nm[e.c])}` : `${esc(nm[e.c])}, ${e.n} op rij`}</span><span>${e.to ? `${esc(nm[e.to])} +${e.pts}` : '0'}</span></li>`).reverse().join('')}</ul>
       <div class="actions"><button data-a="undo">Laatste beurt ongedaan maken</button></div>` : ''}
@@ -159,8 +196,13 @@ function renderScore() {
 function act(a) {
   const h = H(), st = hg(h.cur), nm = sideNames(h.cur);
   const add = b => {
+    if (left(st) <= 0) b.na = true;
     st.b.push(b); const c = calcBeurten(st.b), e = c.log[c.log.length - 1];
     flash = e.t === 'win' ? `Mooi! ${esc(nm[e.to])} krijgt ${e.pts} punten en begint de volgende beurt.` : e.t === 'roller' ? `Roller van ${esc(nm[e.c])}! ${esc(nm[e.to])} krijgt ${e.pts} punten. ${esc(nm[e.c])} begint.` : 'Nulscore: niemand krijgt punten. Hetzelfde team begint opnieuw.';
+    if (b.na) { // tijd om en beurt afgemaakt: geen volgende beurt, maar afronden
+      const eind = curGame() ? 'De tijd is om: zet de uitslag in het schema.' : `De tijd is om. Eindstand: ${c.g} – ${c.r}.`;
+      flash = e.t === 'win' ? `Mooi! ${esc(nm[e.to])} krijgt ${e.pts} punten. ${eind}` : e.t === 'roller' ? `Roller van ${esc(nm[e.c])}! ${esc(nm[e.to])} krijgt ${e.pts} punten. ${eind}` : `Nulscore: niemand krijgt punten. ${eind}`;
+    }
     pose = e.t === 'win' ? 'juicht' : e.t === 'roller' ? 'stop' : 'schouders';
     step = { s: 'who' }; save();
   };
@@ -173,7 +215,7 @@ function act(a) {
   else if (a === 'back') step = { s: 'who' };
   else if (a === 'undo') { st.b.pop(); flash = 'Laatste beurt is weggehaald.'; pose = 'denkt'; step = { s: 'who' }; save(); }
   else if (a === 'tstart') { if (st.since) { st.acc += Date.now() - st.since; st.since = null; } else st.since = Date.now(); save(); }
-  else if (a === 'treset') { st.acc = 0; st.since = null; save(); }
+  else if (a === 'treset') { st.acc = 0; st.since = null; st.om = false; st.b.forEach(b => delete b.na); save(); }
   else if (a === 'dmin') { h.dur = Math.max(5, h.dur - 1); save(); }
   else if (a === 'dplus') { h.dur = Math.min(60, h.dur + 1); save(); }
   else if (a === 'new') { h.games.vrij = { b: [], acc: 0, since: null }; flash = ''; pose = 'scorebord'; save(); }

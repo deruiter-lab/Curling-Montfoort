@@ -135,7 +135,7 @@ const CM = (() => {
     const out = [];
     if (P < 4) return out;
     for (let N = 2; N <= 8; N++) {
-      if (!validN(P, N)) continue;
+      if (N === 7 || !validN(P, N)) continue; // 7 teams vervalt (besluit): 28-31 spelers worden 8 teams
       const sz = sizes(P, N), ids = [...Array(N).keys()];
       const lanesUsed = Math.min(L, Math.floor(N / 2));
       // iedereen tegen iedereen, 1-3 keer

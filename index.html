@@ -9,15 +9,15 @@
 <meta property="og:site_name" content="Curling Montfoort">
 <meta property="og:title" content="Curling Montfoort · Jouw virtuele spelleider">
 <meta property="og:description" content="Spelregels in het kort, toernooischema en stand bijhouden. Voor groepen die curlen bij Curling Montfoort.">
-<meta property="og:url" content="https://deruiter-lab.github.io/Curling-Montfoort-app/">
-<meta property="og:image" content="https://deruiter-lab.github.io/Curling-Montfoort-app/og-preview.jpg">
+<meta property="og:url" content="https://deruiter-lab.github.io/Curling-Montfoort/">
+<meta property="og:image" content="https://deruiter-lab.github.io/Curling-Montfoort/og-preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="De virtuele spelleider van Curling Montfoort">
 <meta property="og:locale" content="nl_NL">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://deruiter-lab.github.io/Curling-Montfoort-app/og-preview.jpg">
+<meta name="twitter:image" content="https://deruiter-lab.github.io/Curling-Montfoort/og-preview.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -25,9 +25,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Curling Montfoort">
 <title>Curling Montfoort Toernooi</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* lettertypen zelf meegeleverd (SIL Open Font License, zie fonts/) */
+@font-face{font-family:"Russo One";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/russo-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format("woff2")}
 /* VOICE: helder en praktisch, als het papieren scoreformulier aan de baan, maar dan slim.
    IDEA: het scorebord naast de curlingbaan: banen, stenen en het house.
    PICTURE: de tool zelf: voorstel-kaarten, schema met grote tijden, stand.
@@ -377,6 +382,13 @@ body.on-start main{padding-bottom:6px}
 #v-start .welcome.compact .choice{padding:9px 16px 10px;min-height:0;gap:1px}
 #v-start .welcome.compact .choice b{font-size:20px}
 
+.versie{margin:0;text-align:center;font-size:12px;line-height:1.2;color:var(--mute);opacity:.8}
+#v-start .welcome{grid-template-rows:1fr 1fr auto auto}
+#v-start .welcome.compact .hint{margin:0;font-size:14px}#v-start .welcome .versie{margin-top:-8px}
+body.test header::after{content:"TEST";position:absolute;right:12px;top:12px;z-index:3;background:#F2B705;color:#0B1430;font-weight:700;font-size:13px;letter-spacing:1px;padding:3px 10px;border-radius:999px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;width:min(92vw,460px);box-sizing:border-box;background:var(--red);color:#fff;font-weight:700;padding:12px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);text-align:center}
+#toast[hidden]{display:none}
+
 </style>
 </head>
 <body>
@@ -411,6 +423,7 @@ body.on-start main{padding-bottom:6px}
       <button class="choice" data-role="speler"><b>Speluitleg</b><span>De regels in het kort.</span></button>
       <button class="choice" data-role="leider"><b>Toernooi starten</b><span>Teams, schema en stand.</span></button>
       <p class="hint" style="text-align:center">Terug naar dit scherm? Tik op het logo bovenaan.</p>
+      <p class="versie" id="versie"></p>
     </div>
   </section>
 
@@ -566,6 +579,7 @@ body.on-start main{padding-bottom:6px}
   <section id="v-schema"><div id="t-schema"></div></section>
   <section id="v-stand"><div id="t-stand"></div></section>
 </main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 // Rekenkern Curling Montfoort toernooi
 const CM = (() => {
@@ -704,7 +718,7 @@ const CM = (() => {
     const out = [];
     if (P < 4) return out;
     for (let N = 2; N <= 8; N++) {
-      if (!validN(P, N)) continue;
+      if (N === 7 || !validN(P, N)) continue; // 7 teams vervalt (besluit): 28-31 spelers worden 8 teams
       const sz = sizes(P, N), ids = [...Array(N).keys()];
       const lanesUsed = Math.min(L, Math.floor(N / 2));
       // iedereen tegen iedereen, 1-3 keer
@@ -870,7 +884,8 @@ const CM = (() => {
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY = 'cm-toernooi-v1';
+const VERSIE = '1.041', TEST = /-test\//i.test(location.pathname); // testomgeving: eigen adres, eigen opslag
+const KEY = TEST ? 'cm-toernooi-test-v1' : 'curling-montfoort-v1';
 let S = { np: 12, names: '', lanes: 1, mins: 60, start: '19:00', plan: null, confirm: null };
 try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) S = { ...S, ...d, confirm: null }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -1230,9 +1245,45 @@ function sideNames(k) {
   const rr = resolved(pl, g); if (rr.geel == null) return { g: 'Geel', r: 'Rood', gs: '', rs: '' }; return { g: pl.teams[rr.geel].name, r: pl.teams[rr.rood].name, gs: '', rs: '' };
 }
 const curGame = () => { const k = H().cur; return k === 'vrij' || !S.plan ? null : (gameList().find(({ g }) => 'g' + g.id === k) || {}).g || null; };
-const durMin = () => curGame() ? S.plan.v.dur : H().dur;
+const durOf = k => k === 'vrij' || !S.plan ? H().dur : S.plan.v.dur;
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const left = st => durMin() * 60000 - (st.acc + (st.since ? Date.now() - st.since : 0));
+const left = (st, k = H().cur) => durOf(k) * 60000 - (st.acc + (st.since ? Date.now() - st.since : 0));
+// laatste beurt is na het verstrijken van de tijd ingevoerd: wedstrijd klaar
+const klaar = st => st.b.length > 0 && !!st.b[st.b.length - 1].na && left(st) <= 0;
+
+// signaal als de tijd om is: drie tonen en (op Android) trillen, op elk scherm van de app
+function signaal() {
+  try { const a = audio(), t = a.currentTime + .05;
+    [0, .45, .9].forEach((d, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = i === 2 ? 1175 : 880;
+      const len = i === 2 ? .7 : .3; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.6, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + len);
+      o.connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + len + .05); }); } catch (err) {}
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 600]); } catch (err) {}
+}
+let toastT = 0;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 10000); }
+// let op alle lopende klokken (twee banen tegelijk), ook als een ander scherm open staat
+function bewaakKlok() {
+  if (!S.hulp) return; let loopt = false;
+  for (const [k, st] of Object.entries(S.hulp.games)) {
+    if (!st.since) continue;
+    const ms = left(st, k); if (ms > 0) { loopt = true; continue; }
+    if (st.om) continue;
+    st.om = true; save();
+    if (ms < -60000) continue; // app was lang dicht: geen signaal achteraf
+    signaal();
+    if (!(view() === 'score' && H().cur === k)) { const n = sideNames(k); toast(`De tijd is om: ${n.g} – ${n.r}. Maak de beurt nog af.`); }
+  }
+  schermAan(loopt);
+}
+// scherm niet laten uitvallen zolang er een klok loopt (anders geen signaal)
+let wl = null, wlBezig = false;
+async function schermAan(aan) {
+  if (!aan) { if (wl) { wl.release().catch(() => {}); wl = null; } return; }
+  if (wl || wlBezig || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+  wlBezig = true;
+  try { const l = await navigator.wakeLock.request('screen'); wl = l; l.addEventListener('release', () => { if (wl === l) wl = null; }); } catch (err) {}
+  wlBezig = false;
+}
 
 function renderScore() {
   const h = H();
@@ -1242,23 +1293,24 @@ function renderScore() {
   const picker = games.length ? `<select class="picker" id="pick" aria-label="Wedstrijd kiezen"><option value="vrij">Vrij spelen (zonder schema)</option>${games.map(({ g, i }) => {
     const n = sideNames('g' + g.id); return `<option value="g${g.id}" ${k === 'g' + g.id ? 'selected' : ''}>${done(g) ? '✓ ' : ''}${S.plan.mode === 'hussel' ? 'Speelronde' : 'Ronde'} ${i + 1} · ${oneLane(S.plan) ? '' : laneName(g.lane) + ' · '}${esc(n.g)} – ${esc(n.r)}</option>`; }).join('')}</select>` : '';
   let ask = '';
-  if (step.s === 'who') ask = `<h3>Beurt ${st.b.length + 1}: wie ligt het dichtst bij?</h3><div class="opts">
+  if (step.s === 'who') ask = `<h3>${klaar(st) ? 'Toch nog een beurt gespeeld? Wie ligt het dichtst bij?' : `Beurt ${st.b.length + 1}: wie ligt het dichtst bij?`}</h3><div class="opts">
       <button class="g" data-a="win-g"><span class="mini g"></span>${esc(nm.g)}</button><button class="r" data-a="win-r"><span class="mini r"></span>${esc(nm.r)}</button>
       <button data-a="zero">Nulscore<small>niemand, of even ver</small></button><button data-a="roller">Roller<small>steen rolde of kantelde</small></button></div>`;
   else if (step.s === 'n') ask = `<h3>Hoeveel ${step.c === 'g' ? 'gele' : 'rode'} stenen liggen op rij het dichtst bij?</h3><div class="opts">${[1, 2, 3, 4].map(n => `<button class="${step.c}" data-a="n-${n}">${n} ${n === 1 ? 'steen' : 'stenen'}<small>${n + 1} punten</small></button>`).join('')}</div><div class="actions"><button data-a="back">‹ Terug</button></div>`;
   else if (step.s === 'rc') ask = `<h3>Wie gooide de roller?</h3><div class="opts"><button class="g" data-a="rc-g"><span class="mini g"></span>${esc(nm.g)}</button><button class="r" data-a="rc-r"><span class="mini r"></span>${esc(nm.r)}</button></div><div class="actions"><button data-a="back">‹ Terug</button></div>`;
   else if (step.s === 'rs') ask = `<h3>Met welke steen van ${esc(nm[step.c])}?</h3><div class="opts"><button data-a="rs-1">1e, 2e of 3e steen<small>tegenpartij 2 punten</small></button><button data-a="rs-4">4e (laatste) steen<small>tegenpartij 4 punten</small></button></div><div class="actions"><button data-a="back">‹ Terug</button></div>`;
-  const ms = left(st), over = ms <= 0;
+  const ms = left(st), over = ms <= 0, af = klaar(st), inSchema = !!game && done(game) && game.sg === c.g && game.sr === c.r;
+  const slot = !af ? '' : !game ? `De tijd is om. Eindstand: ${c.g} – ${c.r}.` : inSchema ? 'De tijd is om en de uitslag staat in het schema.' : 'De tijd is om. Zet de uitslag in het schema.';
   $('#t-score').innerHTML = `<div class="card"><h2>Scorehulp</h2>${picker}
     <div class="board">
       <div class="tm g"><div class="who"><span class="mini g"></span><span>${esc(nm.g)}${nm.gs ? `<small>${esc(nm.gs)}</small>` : ''}</span></div><div class="pts">${c.g}</div></div>
       <div class="tm r"><div class="who"><span class="mini r"></span><span>${esc(nm.r)}${nm.rs ? `<small>${esc(nm.rs)}</small>` : ''}</span></div><div class="pts">${c.r}</div></div>
     </div>
-    <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (over ? 'De tijd is om! Maak deze beurt nog af.' : st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
-    <div class="next" style="margin-top:10px"><span class="mini ${c.starter}"></span>${esc(nm[c.starter])} begint beurt ${st.b.length + 1}</div>
+    <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (af ? slot : over ? 'De tijd is om! Maak deze beurt nog af.' : st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
+    <div class="next" style="margin-top:10px">${af ? `Wedstrijd afgelopen: ${c.g} – ${c.r}` : `<span class="mini ${c.starter}"></span>${esc(nm[c.starter])} begint beurt ${st.b.length + 1}`}</div>
     <div class="timer ${over ? 'over' : ''}"><span class="clock" id="clock">${mmss(ms)}</span>
       ${st.since || st.acc ? `<button data-a="tstart">${st.since ? 'Pauze' : 'Verder'}</button><button data-a="treset">Reset</button>` : `${game ? '' : '<button class="sq" data-a="dmin" aria-label="Minuut minder">−</button><button class="sq" data-a="dplus" aria-label="Minuut meer">+</button>'}<button data-a="tstart">Start tijd</button>`}
-      <span class="tmsg" id="tmsg">${over ? 'Tijd om: maak deze beurt nog af.' : ''}</span></div>
+      <span class="tmsg" id="tmsg">${af ? 'Tijd om.' : over ? 'Tijd om: maak deze beurt nog af.' : ''}</span></div>
     <div class="ask">${ask}</div>
     ${st.b.length ? `<h3 style="margin-top:16px">Beurten</h3><ul class="log">${c.log.map((e, i) => `<li><span>${i + 1}. ${e.t === 'zero' ? 'Nulscore' : e.t === 'roller' ? `Roller ${esc(nm[e.c])}` : `${esc(nm[e.c])}, ${e.n} op rij`}</span><span>${e.to ? `${esc(nm[e.to])} +${e.pts}` : '0'}</span></li>`).reverse().join('')}</ul>
       <div class="actions"><button data-a="undo">Laatste beurt ongedaan maken</button></div>` : ''}
@@ -1278,8 +1330,13 @@ function renderScore() {
 function act(a) {
   const h = H(), st = hg(h.cur), nm = sideNames(h.cur);
   const add = b => {
+    if (left(st) <= 0) b.na = true;
     st.b.push(b); const c = calcBeurten(st.b), e = c.log[c.log.length - 1];
     flash = e.t === 'win' ? `Mooi! ${esc(nm[e.to])} krijgt ${e.pts} punten en begint de volgende beurt.` : e.t === 'roller' ? `Roller van ${esc(nm[e.c])}! ${esc(nm[e.to])} krijgt ${e.pts} punten. ${esc(nm[e.c])} begint.` : 'Nulscore: niemand krijgt punten. Hetzelfde team begint opnieuw.';
+    if (b.na) { // tijd om en beurt afgemaakt: geen volgende beurt, maar afronden
+      const eind = curGame() ? 'De tijd is om: zet de uitslag in het schema.' : `De tijd is om. Eindstand: ${c.g} – ${c.r}.`;
+      flash = e.t === 'win' ? `Mooi! ${esc(nm[e.to])} krijgt ${e.pts} punten. ${eind}` : e.t === 'roller' ? `Roller van ${esc(nm[e.c])}! ${esc(nm[e.to])} krijgt ${e.pts} punten. ${eind}` : `Nulscore: niemand krijgt punten. ${eind}`;
+    }
     pose = e.t === 'win' ? 'juicht' : e.t === 'roller' ? 'stop' : 'schouders';
     step = { s: 'who' }; save();
   };
@@ -1292,7 +1349,7 @@ function act(a) {
   else if (a === 'back') step = { s: 'who' };
   else if (a === 'undo') { st.b.pop(); flash = 'Laatste beurt is weggehaald.'; pose = 'denkt'; step = { s: 'who' }; save(); }
   else if (a === 'tstart') { if (st.since) { st.acc += Date.now() - st.since; st.since = null; } else st.since = Date.now(); save(); }
-  else if (a === 'treset') { st.acc = 0; st.since = null; save(); }
+  else if (a === 'treset') { st.acc = 0; st.since = null; st.om = false; st.b.forEach(b => delete b.na); save(); }
   else if (a === 'dmin') { h.dur = Math.max(5, h.dur - 1); save(); }
   else if (a === 'dplus') { h.dur = Math.min(60, h.dur + 1); save(); }
   else if (a === 'new') { h.games.vrij = { b: [], acc: 0, since: null }; flash = ''; pose = 'scorebord'; save(); }
@@ -1430,8 +1487,12 @@ window.cmSwooshNow = (box, dir) => { box._quiet = Date.now() + 700; window.cmSwo
 // offline beschikbaar maken (alleen op de eigen website, niet in de Claude-weergave)
 if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (err) {} }
 window.addEventListener('hashchange', show);
+// versienummer op het startscherm; in de testomgeving ook een duidelijk label
+$('#versie').textContent = 'Versie ' + VERSIE + (TEST ? ' · testomgeving' : '');
+if (TEST) { document.body.classList.add('test'); document.title = 'TEST · ' + document.title; }
 // tik op het tabblad waar je al bent: gewoon naar boven
 document.addEventListener('click', e => { const a = e.target.closest('#nav a, header .top'); if (a && a.getAttribute('href') === (location.hash || '#start')) { e.preventDefault(); window.scrollTo(0, 0); } });
+setInterval(bewaakKlok, 1000);
 syncFinals();
 render();
 }

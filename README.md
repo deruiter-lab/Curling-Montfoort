@@ -2,7 +2,8 @@
 
 Web-app voor Curling Montfoort (twee banen bij Boer Hans): een virtuele spelleider die groepen op weg helpt.
 
-Online: https://deruiter-lab.github.io/Curling-Montfoort-app/
+- Productie: https://deruiter-lab.github.io/Curling-Montfoort/ (repository `Curling-Montfoort`)
+- Test: https://deruiter-lab.github.io/Curling-Montfoort-app-test/ (repository `Curling-Montfoort-app-test`)
 
 - **Speluitleg**: snelstart-regels (6 kaartjes) en complete spelregels met geanimeerde telvoorbeelden en roller-animaties.
 - **Toernooi starten**: teamindeling, toernooischema (iedereen tegen iedereen, poules per baan met finales, husselvorm), scorehulp per wedstrijd en automatische stand.
@@ -12,6 +13,10 @@ Online: https://deruiter-lab.github.io/Curling-Montfoort-app/
 Open de app via het webadres hierboven. Op een telefoon kun je hem via *Zet op beginscherm* als app installeren; na het eerste bezoek werkt hij ook zonder internet. Gegevens (teams, uitslagen) worden alleen op het eigen apparaat bewaard.
 
 Gepubliceerd met GitHub Pages (Settings → Pages → *Deploy from a branch*, branch `main`, map `/`).
+
+## Testomgeving
+
+Nieuwe versies gaan eerst naar de repository `Curling-Montfoort-app-test` (adres met `-test`). Dezelfde code herkent dat adres: geel TEST-label, eigen opslag en eigen offline-cache. Na akkoord gaat exact dezelfde code naar de productie-repository `Curling-Montfoort`. Het versienummer staat alleen in `sw.js` (`VER`); `build.py` zet het in de app.
 
 ## Opbouw
 
