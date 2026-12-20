@@ -10,6 +10,7 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.043 | 20 dec 2026 | Lichte en donkere weergave opnieuw afgestemd: beter contrast, gloed achter de spelleider, rustiger plaatjes in donker, duidelijke randen; tekstballon valt niet meer over het gezicht; scorevakken getint, nummer 1 gemarkeerd, toernooiduur op één rij; keuze Weergave (automatisch, licht, donker) onderaan het startscherm; kleuren werken ook op oudere telefoons |
 | 1.042 | 20 dec 2026 | Complete spelregels, Wie begint: opmerking over de toss bij het officiële toernooi (geel begint blijft de gewone regel) |
 | 1.041 | 19 dec 2026 | Geluidssignaal, trillen (Android) en melding als de tijd om is, ook op een ander scherm; scherm blijft aan zolang een klok loopt; na de laatste beurt vraagt de scorehulp om de uitslag in het schema te zetten; 7 teams wordt niet meer voorgesteld; lettertypen zelf meegeleverd (niets meer via Google); versienummer onderaan het startscherm; voorbereid op een aparte testomgeving |
 | 1.040 | 19 dec 2026 | Releasetest verwerkt. Namen na het kiezen worden overgenomen; nieuwe opzet wist oude beurten in de scorehulp; gewijzigde poule-uitslag: finale opnieuw invullen (met melding); scorehulp van een finale geeft geen leeg scherm meer; wissen vraagt altijd bevestiging; baannamen blijven bij het gekozen toernooi. Ook: terug naar dezelfde wedstrijd in het schema, horloge bij tijd om, lange teamnamen, geluid bij traag internet, menu bij directe links, geel/rood eerlijker verdeeld. Stemtest-pagina verwijderd |

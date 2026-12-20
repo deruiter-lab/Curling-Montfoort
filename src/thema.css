@@ -1,0 +1,27 @@
+/* ---- weergave: licht en donker, samen afgestemd ---- */
+/* light-dark(a,b) wordt door build.py omgezet naar variabelen, zodat ook oudere telefoons het goed tonen */
+.card,.var,.qc{box-shadow:light-dark(0 1px 2px rgba(0,26,94,.06),0 1px 0 rgba(150,180,255,.07) inset)}
+.card{border-color:var(--line)}
+input,textarea{background:var(--field);border:1.5px solid var(--fline)}
+::placeholder{color:var(--mute);opacity:.85}
+/* spelleider: zachte gloed, zodat de donkerblauwe jas ook in donker goed uitkomt */
+.intro::before{content:"";position:absolute;left:-20%;top:0;width:88%;height:100%;border-radius:50%;background:radial-gradient(closest-side,light-dark(rgba(127,168,240,.30),rgba(112,152,255,.62)),light-dark(rgba(127,168,240,.12),rgba(80,120,235,.30)) 60%,transparent)}
+.intro-img{height:min(calc(var(--ih)*1.32),114vw,640px);filter:drop-shadow(0 8px 10px light-dark(rgba(0,26,94,.18),rgba(0,0,0,.45)))}
+.bubble,.bubble::after{border-color:var(--btn-line)}
+.intro .bubble{box-shadow:0 6px 18px light-dark(rgba(0,26,94,.12),rgba(0,0,0,.45))}
+.qimg{background:radial-gradient(circle at 50% 42%,light-dark(#FFFFFF,#86A5EE),light-dark(#E3ECF9,#4562B4) 55%,light-dark(#CFDDF1,#2B4080))}
+.coach{align-items:center}
+.coach img{width:72px;height:104px;padding:5px 3px 0;border-radius:16px;background:radial-gradient(circle at 50% 38%,light-dark(#F4F8FF,#86A5EE),light-dark(#DCE7F7,#3C58A8));box-sizing:border-box}
+.coach .bubble{margin:0}.coach .bubble::after{bottom:calc(50% - 10px)}
+.versie{opacity:1}.versie button{all:unset;cursor:pointer;color:var(--accent);font-weight:600;padding:14px 6px;margin:-14px -2px;text-decoration:underline;text-underline-offset:2px}
+.versie button:focus-visible{outline:3px solid var(--yel);border-radius:6px}
+.dot{box-shadow:0 0 0 2px light-dark(#fff,#DDE6FF)}
+#mins{display:grid;grid-template-columns:repeat(5,1fr)}#mins button{padding:8px 2px;font-size:15px;white-space:nowrap}
+tr.top1 td{background:light-dark(#FFF6DA,#2C3A7C)}tr.top1 td:first-child{border-radius:10px 0 0 10px}tr.top1 td:last-child{border-radius:0 10px 10px 0}
+td:first-child,th:first-child{padding-left:8px}td:last-child,th:last-child{padding-right:8px}
+.tm.g{background:light-dark(#FFFBEC,#26294A)}.tm.r{background:light-dark(#FFF3F3,#2E1F49)}
+.sc-dots i:not(.on),#q-dots i:not(.on){background:light-dark(#C3CBDF,#4B5B93)}
+.hint+.slot{margin-top:12px}
+svg.hs,.qc>svg,.throws figure:last-child svg{filter:light-dark(none,brightness(.84) saturate(1.08))}
+tr.top1 td.pl,tr.top1 .pl{color:light-dark(#C4141B,#F7C52E)}
+#v-start .welcome .hint{margin:4px auto 0}#v-start .welcome .versie{margin:-8px auto 0}

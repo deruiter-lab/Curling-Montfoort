@@ -28,8 +28,8 @@
 .timer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .timer .clock{font-family:"Russo One",sans-serif;font-size:28px;min-width:84px}
 .timer .sq{width:44px;padding:0;font-size:20px}
-.timer.over .clock{color:var(--red)}
-.timer .tmsg{flex-basis:100%;color:var(--red);font-weight:700}
+.timer.over .clock{color:var(--redt)}
+.timer .tmsg{flex-basis:100%;color:var(--redt);font-weight:700}
 .ask{margin-top:12px}
 .ask h3{margin-bottom:10px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -68,7 +68,7 @@ a.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
 .lead{font-size:18px;font-weight:600;margin:4px 0 14px}
 
 /* ---- eenduidige knoppen in de hele app ---- */
-:root{--btn-line:light-dark(#001A5E,#7FA8F0);--btn-red-dark:#A80F15}
+:root{--btn-line:light-dark(#001A5E,#94B8FF);--btn-red-dark:#A80F15}
 button,.btn,.toc a{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--btn-line);background:var(--card);color:var(--btn-line);box-shadow:0 3px 0 var(--btn-line);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .06s,box-shadow .06s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:active:not(:disabled),.btn:active,.toc a:active{transform:translateY(3px);box-shadow:0 0 0 var(--btn-line)}
 button.primary,.btn.primary{background:var(--red);border-color:var(--btn-red-dark);color:#fff;box-shadow:0 3px 0 var(--btn-red-dark)}
@@ -79,8 +79,8 @@ button:disabled{opacity:.45;cursor:default;box-shadow:none}
 .choice{display:grid;justify-content:stretch;align-items:start;text-align:left;border:2px solid #E41B23;box-shadow:0 4px 0 #E41B23;padding:18px 20px;border-radius:18px}
 .choice:active{transform:translateY(4px);box-shadow:none!important}
 .opts button{display:flex}
-.opts button.g{border-color:#B08400;box-shadow:0 3px 0 #B08400;color:var(--ink)}
-.opts button.r{border-color:var(--btn-red-dark);box-shadow:0 3px 0 var(--btn-red-dark);color:var(--ink)}
+.opts button.g{border-color:light-dark(#B08400,#D9A400);box-shadow:0 3px 0 light-dark(#B08400,#D9A400);color:var(--ink)}
+.opts button.r{border-color:light-dark(#A80F15,#F0444B);box-shadow:0 3px 0 light-dark(#A80F15,#F0444B);color:var(--ink)}
 .opts button:not(.g):not(.r){color:var(--ink)}
 .game .help{width:calc(100% - 20px);margin:6px 10px 12px;min-height:40px;font-size:14px;border-radius:10px;border:2px solid var(--btn-line);box-shadow:0 3px 0 var(--btn-line);color:var(--btn-line)}
 .qnav button,.step button,.timer .sq{padding:0}
