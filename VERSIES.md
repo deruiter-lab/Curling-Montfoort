@@ -10,6 +10,7 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.050 | 20 dec 2026 | Schema: 'Geel begint met werpen, tenzij een toss is gespeeld' |
 | 1.049 | 20 dec 2026 | Complete spelregels, Wie begint: bij 'Geel begint' verwezen naar de toss |
 | 1.048 | 20 dec 2026 | Regel over de toss even groot en even donker als de overige tekst; link blijft blauw |
 | 1.047 | 20 dec 2026 | Uitleg van de toss opent in een venster over het scherm, vanuit de snelstart en de scorehulp; kaartje 'Om en om, 4 stenen' weer met de gewone regel (geel begint) en een aparte regel voor het officiële toernooi |

@@ -378,7 +378,7 @@ function renderSchema() {
     }).join('')}</div></div></div>`;
   }).join('');
   el.innerHTML = `<div class="card"><h2>Schema</h2>
-    <p class="hint">${hm(toMin(S.start))} uitleg (5 min) · wedstrijden van ${v.dur} min · wissel ${v.w} min. Geel begint met werpen. Een begonnen beurt mag na de tijd worden afgemaakt. Vul per wedstrijd de stenenpunten in.</p>${redoR.length ? `<div class="warn" role="status">De finalisten zijn veranderd door een andere poule-uitslag. Vul de uitslag opnieuw in van de finale om plaats ${redoR.join(' en van de finale om plaats ')}.</div>` : ''}
+    <p class="hint">${hm(toMin(S.start))} uitleg (5 min) · wedstrijden van ${v.dur} min · wissel ${v.w} min. Geel begint met werpen, tenzij een toss is gespeeld. Een begonnen beurt mag na de tijd worden afgemaakt. Vul per wedstrijd de stenenpunten in.</p>${redoR.length ? `<div class="warn" role="status">De finalisten zijn veranderd door een andere poule-uitslag. Vul de uitslag opnieuw in van de finale om plaats ${redoR.join(' en van de finale om plaats ')}.</div>` : ''}
     ${rows}</div>`;
   pl.finSig = finSig(pl);
   el.querySelectorAll('[data-help]').forEach(b => b.onclick = () => { H().cur = 'g' + b.dataset.help; freshHulp(); save(); go('score'); });
