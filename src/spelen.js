@@ -88,7 +88,7 @@ const H = () => { S.hulp = S.hulp || { cur: 'vrij', games: {}, dur: 20 }; return
 const hg = k => { const h = H(); return h.games[k] = h.games[k] || { b: [], acc: 0, since: null }; };
 const CN = { g: 'Geel', r: 'Rood' };
 
-// eerste beurt: altijd geel, tenzij bij een toss voor rood is gekozen (st.toss = 'r')
+// eerste beurt: altijd geel, tenzij de winnaar van de toss rood laat beginnen (st.toss = 'r')
 function calcBeurten(bs, eerste) {
   let g = 0, r = 0, starter = eerste === 'r' ? 'r' : 'g';
   const log = bs.map(b => {
@@ -175,7 +175,7 @@ function renderScore() {
     </div>
     <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (af ? slot : over ? 'De tijd is om! Maak deze beurt nog af.' : st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
     <div class="next" style="margin-top:10px">${af ? `Wedstrijd afgelopen: ${c.g} – ${c.r}` : `<span class="mini ${c.starter}"></span>${esc(nm[c.starter])} begint beurt ${st.b.length + 1}`}</div>
-    ${st.b.length || af ? '' : `<div class="tosskeuze"><p id="tossuitleg"><b>Zonder toss begint altijd geel.</b> Toss gespeeld? Kies wie de toss won:</p><button type="button" class="tosslink" data-toss><span>Zo werkt de toss ›</span></button><div class="opts" role="group" aria-labelledby="tossuitleg">${['g', 'r'].map(x => `<button data-a="toss-${x}" class="${c.starter === x ? 'on' : ''}" aria-pressed="${c.starter === x}"><span class="mini ${x}"></span><span>${esc(nm[x])}</span></button>`).join('')}</div></div>`}
+    ${st.b.length || af ? '' : `<div class="tosskeuze"><p id="tossuitleg"><b>Zonder toss begint altijd geel.</b> Toss gespeeld? Dan kiest de winnaar wie begint. Welk team begint?</p><button type="button" class="tosslink" data-toss><span>Zo werkt de toss ›</span></button><div class="opts" role="group" aria-labelledby="tossuitleg">${['g', 'r'].map(x => `<button data-a="toss-${x}" class="${c.starter === x ? 'on' : ''}" aria-pressed="${c.starter === x}"><span class="mini ${x}"></span><span>${esc(nm[x])}</span></button>`).join('')}</div></div>`}
     <div class="timer ${over ? 'over' : ''}"><span class="clock" id="clock">${mmss(ms)}</span>
       ${st.since || st.acc ? `<button data-a="tstart">${st.since ? 'Pauze' : 'Verder'}</button><button data-a="treset">Reset</button>` : `${game ? '' : '<button class="sq" data-a="dmin" aria-label="Minuut minder">−</button><button class="sq" data-a="dplus" aria-label="Minuut meer">+</button>'}<button data-a="tstart">Start tijd</button>`}
       <span class="tmsg" id="tmsg">${af ? 'Tijd om.' : over ? 'Tijd om: maak deze beurt nog af.' : ''}</span></div>
