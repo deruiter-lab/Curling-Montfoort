@@ -32,3 +32,5 @@ tr.top1 td.pl,tr.top1 .pl{color:light-dark(#C4141B,#F7C52E)}
 .tosskeuze .opts button{min-height:44px;flex-direction:row;gap:8px;padding:6px 10px;overflow-wrap:anywhere}
 .tosskeuze .opts button .mini{margin:0}
 .tosskeuze .opts button.on{color:light-dark(#fff,#06102c)}
+
+#v-snel .snelbtn{display:flex;width:fit-content;margin-inline:auto}

@@ -10,6 +10,7 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.046 | 20 dec 2026 | Snelstart 'Om en om, 4 stenen': zonder toss begint geel, bij het officiële toernooi bepaalt een toss wie begint; knoppen in de snelstart in het midden |
 | 1.045 | 20 dec 2026 | Toss: tekst over fouten duidelijker (roller of stootkussen is fout, met een fout kun je niet winnen, beide fout is opnieuw) |
 | 1.044 | 20 dec 2026 | Toss bij het officiële toernooi aangevuld (stootkussen geraakt of roller: de ander wint; allebei mis: opnieuw); scorehulp: vóór beurt 1 kiezen wie de toss won, zonder toss begint altijd geel |
 | 1.043 | 20 dec 2026 | Lichte en donkere weergave opnieuw afgestemd: beter contrast, gloed achter de spelleider, rustiger plaatjes in donker, duidelijke randen; tekstballon valt niet meer over het gezicht; scorevakken getint, nummer 1 gemarkeerd, toernooiduur op één rij; keuze Weergave (automatisch, licht, donker) onderaan het startscherm; kleuren werken ook op oudere telefoons |
