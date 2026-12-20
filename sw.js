@@ -1,5 +1,5 @@
 /* Curling Montfoort: werkt ook zonder internet na het eerste bezoek */
-const VER = '1.041';
+const VER = '1.042';
 const PRE = /-test\//i.test(self.registration.scope) ? 'curling-test-' : 'curling-montfoort-';
 const CACHE = PRE + VER;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',

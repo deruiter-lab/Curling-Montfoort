@@ -10,6 +10,7 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.042 | 20 dec 2026 | Complete spelregels, Wie begint: opmerking over de toss bij het officiële toernooi (geel begint blijft de gewone regel) |
 | 1.041 | 19 dec 2026 | Geluidssignaal, trillen (Android) en melding als de tijd om is, ook op een ander scherm; scherm blijft aan zolang een klok loopt; na de laatste beurt vraagt de scorehulp om de uitslag in het schema te zetten; 7 teams wordt niet meer voorgesteld; lettertypen zelf meegeleverd (niets meer via Google); versienummer onderaan het startscherm; voorbereid op een aparte testomgeving |
 | 1.040 | 19 dec 2026 | Releasetest verwerkt. Namen na het kiezen worden overgenomen; nieuwe opzet wist oude beurten in de scorehulp; gewijzigde poule-uitslag: finale opnieuw invullen (met melding); scorehulp van een finale geeft geen leeg scherm meer; wissen vraagt altijd bevestiging; baannamen blijven bij het gekozen toernooi. Ook: terug naar dezelfde wedstrijd in het schema, horloge bij tijd om, lange teamnamen, geluid bij traag internet, menu bij directe links, geel/rood eerlijker verdeeld. Stemtest-pagina verwijderd |
 | 1.039 | 19 dec 2026 | Ingesproken uitleg: 'Schuiven, niet gooien' en 'Tellen' opnieuw opgenomen. Roller: je krijgt zelf geen punten, de tegenpartij wel (geen 'strafpunten' meer); Tellen: alleen het winnende team krijgt punten, en tijd om = lopende beurt afmaken. Nieuwe opnames worden bij een update altijd vers opgehaald |

@@ -256,6 +256,9 @@ svg.hs .glow{animation:cmglow 1.6s ease-in-out infinite}
 
 .result .nxt{display:block;margin-top:6px}
 
+.toss{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);border-left:4px solid var(--accent);font-size:15px}
+.toss .t{display:block;font-size:17px;margin-bottom:4px}.toss p{margin:0}.toss ul{margin:8px 0;padding-left:20px}.toss li{margin:4px 0}
+
 .welcome{display:grid;gap:12px;max-width:560px;margin:0 auto;position:relative;z-index:2;padding-top:18px;background:linear-gradient(to bottom,transparent,var(--bg) 18px)}
 .welcome h2{text-align:center}
 .choice{display:grid;gap:4px;text-align:left;padding:18px 20px;border-radius:18px;border:2px solid var(--line);background:var(--card);min-height:96px}
@@ -530,6 +533,16 @@ body.test header::after{content:"TEST";position:absolute;right:12px;top:12px;z-i
         <li><span>Roller</span><b>Wie de roller gooide, begint</b></li>
       </ul>
       <p class="sub">De laatste steen (8) is een voordeel: daarmee kun je nog alles veranderen.</p>
+      <div class="toss" id="r-toss">
+        <b class="t">Officieel toernooi: toss</b>
+        <p>Bij het officiële toernooi van Curling Montfoort begint niet automatisch geel, maar bepaalt een toss welk team begint:</p>
+        <ul>
+          <li>Van elk team schuift één speler een steen, allebei tegelijk.</li>
+          <li>Kom zo dicht mogelijk bij het stootkussen aan het eind van de baan, <b>zonder het te raken</b>.</li>
+          <li>Het team dat het dichtst bij het stootkussen ligt, begint.</li>
+        </ul>
+        <p>De toss is er alleen aan het begin van de wedstrijd. Daarna gelden de gewone regels hierboven.</p>
+      </div>
     </article>
 
     <article class="card rule" id="r-telling">
@@ -884,7 +897,7 @@ const CM = (() => {
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VERSIE = '1.041', TEST = /-test\//i.test(location.pathname); // testomgeving: eigen adres, eigen opslag
+const VERSIE = '1.042', TEST = /-test\//i.test(location.pathname); // testomgeving: eigen adres, eigen opslag
 const KEY = TEST ? 'cm-toernooi-test-v1' : 'curling-montfoort-v1';
 let S = { np: 12, names: '', lanes: 1, mins: 60, start: '19:00', plan: null, confirm: null };
 try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) S = { ...S, ...d, confirm: null }; } catch (e) {}
