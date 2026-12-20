@@ -10,6 +10,7 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.051 | 20 dec 2026 | Gesproken uitleg 'Om en om, vier stenen' opnieuw opgenomen, met de toss bij het officiële toernooi |
 | 1.050 | 20 dec 2026 | Schema: 'Geel begint met werpen, tenzij een toss is gespeeld' |
 | 1.049 | 20 dec 2026 | Complete spelregels, Wie begint: bij 'Geel begint' verwezen naar de toss |
 | 1.048 | 20 dec 2026 | Regel over de toss even groot en even donker als de overige tekst; link blijft blauw |
