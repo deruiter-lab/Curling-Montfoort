@@ -10,6 +10,7 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.052 | 20 dec 2026 | Toss gecorrigeerd: de winnaar mag kiezen welk team begint (spelregels, venster, snelstart en scorehulp); pagina verspringt niet meer bij openen van het toss-venster |
 | 1.051 | 20 dec 2026 | Gesproken uitleg 'Om en om, vier stenen' opnieuw opgenomen, met de toss bij het officiële toernooi |
 | 1.050 | 20 dec 2026 | Schema: 'Geel begint met werpen, tenzij een toss is gespeeld' |
 | 1.049 | 20 dec 2026 | Complete spelregels, Wie begint: bij 'Geel begint' verwezen naar de toss |
