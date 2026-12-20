@@ -49,3 +49,4 @@ tr.top1 td.pl,tr.top1 .pl{color:light-dark(#C4141B,#F7C52E)}
 html.venster{overflow:hidden}
 @media(min-width:700px){#tossvenster{inset:0;margin:auto;height:fit-content;border-radius:20px}}
 @media(prefers-reduced-motion:no-preference){#tossvenster[open]{animation:tossop .22s ease-out}@keyframes tossop{from{transform:translateY(40px);opacity:0}}}
+b .bij{font-style:normal;font-weight:400}

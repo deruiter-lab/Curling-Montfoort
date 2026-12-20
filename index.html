@@ -448,6 +448,7 @@ tr.top1 td.pl,tr.top1 .pl{color:var(--t37)}
 html.venster{overflow:hidden}
 @media(min-width:700px){#tossvenster{inset:0;margin:auto;height:fit-content;border-radius:20px}}
 @media(prefers-reduced-motion:no-preference){#tossvenster[open]{animation:tossop .22s ease-out}@keyframes tossop{from{transform:translateY(40px);opacity:0}}}
+b .bij{font-style:normal;font-weight:400}
 
 </style>
 </head>
@@ -584,7 +585,7 @@ html.venster{overflow:hidden}
         <span class="o g">1</span><span class="o r">2</span><span class="o g">3</span><span class="o r">4</span><span class="o g">5</span><span class="o r">6</span><span class="o g">7</span><span class="o r last">8</span>
       </div>
       <ul class="cases">
-        <li><span>Eerste beurt</span><b>Geel begint</b></li>
+        <li><span>Eerste beurt</span><b>Geel begint <i class="bij">(of door toss bepaald, zie uitleg hieronder)</i></b></li>
         <li><span>Beurt gewonnen</span><b>De winnaar begint</b></li>
         <li><span>Geen punten</span><b>Wie deze beurt begon, begint opnieuw</b></li>
         <li><span>Roller</span><b>Wie de roller gooide, begint</b></li>
@@ -957,7 +958,7 @@ const CM = (() => {
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VERSIE = '1.048', TEST = /-test\//i.test(location.pathname); // testomgeving: eigen adres, eigen opslag
+const VERSIE = '1.049', TEST = /-test\//i.test(location.pathname); // testomgeving: eigen adres, eigen opslag
 const KEY = TEST ? 'cm-toernooi-test-v1' : 'curling-montfoort-v1';
 let S = { np: 12, names: '', lanes: 1, mins: 60, start: '19:00', plan: null, confirm: null };
 try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) S = { ...S, ...d, confirm: null }; } catch (e) {}
