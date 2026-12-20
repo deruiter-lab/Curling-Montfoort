@@ -25,3 +25,10 @@ td:first-child,th:first-child{padding-left:8px}td:last-child,th:last-child{paddi
 svg.hs,.qc>svg,.throws figure:last-child svg{filter:light-dark(none,brightness(.84) saturate(1.08))}
 tr.top1 td.pl,tr.top1 .pl{color:light-dark(#C4141B,#F7C52E)}
 #v-start .welcome .hint{margin:4px auto 0}#v-start .welcome .versie{margin:-8px auto 0}
+
+/* toss: alleen zichtbaar vóór beurt 1 */
+.tosskeuze{margin-top:8px;padding:10px 12px;border:1.5px dashed var(--fline);border-radius:12px;font-size:15px}
+.tosskeuze p{margin:0 0 8px}
+.tosskeuze .opts button{min-height:44px;flex-direction:row;gap:8px;padding:6px 10px;overflow-wrap:anywhere}
+.tosskeuze .opts button .mini{margin:0}
+.tosskeuze .opts button.on{color:light-dark(#fff,#06102c)}
