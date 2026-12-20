@@ -959,7 +959,7 @@ const CM = (() => {
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VERSIE = '1.052', TEST = /-test\//i.test(location.pathname); // testomgeving: eigen adres, eigen opslag
+const VERSIE = '1.053', TEST = /-test\//i.test(location.pathname); // testomgeving: eigen adres, eigen opslag
 const KEY = TEST ? 'cm-toernooi-test-v1' : 'curling-montfoort-v1';
 let S = { np: 12, names: '', lanes: 1, mins: 60, start: '19:00', plan: null, confirm: null };
 try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) S = { ...S, ...d, confirm: null }; } catch (e) {}
