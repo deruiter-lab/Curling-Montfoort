@@ -10,6 +10,7 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.045 | 20 dec 2026 | Toss: tekst over fouten duidelijker (roller of stootkussen is fout, met een fout kun je niet winnen, beide fout is opnieuw) |
 | 1.044 | 20 dec 2026 | Toss bij het officiële toernooi aangevuld (stootkussen geraakt of roller: de ander wint; allebei mis: opnieuw); scorehulp: vóór beurt 1 kiezen wie de toss won, zonder toss begint altijd geel |
 | 1.043 | 20 dec 2026 | Lichte en donkere weergave opnieuw afgestemd: beter contrast, gloed achter de spelleider, rustiger plaatjes in donker, duidelijke randen; tekstballon valt niet meer over het gezicht; scorevakken getint, nummer 1 gemarkeerd, toernooiduur op één rij; keuze Weergave (automatisch, licht, donker) onderaan het startscherm; kleuren werken ook op oudere telefoons |
 | 1.042 | 20 dec 2026 | Complete spelregels, Wie begint: opmerking over de toss bij het officiële toernooi (geel begint blijft de gewone regel) |
