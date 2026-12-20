@@ -25,8 +25,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Curling Montfoort">
 <title>Curling Montfoort Toernooi</title>
+<script>try{var w=localStorage.getItem("cm-weergave");if(w==="light"||w==="dark")document.documentElement.dataset.theme=w}catch(e){}</script>
 <link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+:root{--t0:#EEF2FA;--t1:#FFFFFF;--t2:#0B1430;--t3:#C4141B;--t4:#FFFFFF;--t5:#A9B4CF;--t6:#525B7A;--t7:#D6DDEC;--t8:#E6ECF8;--t9:#0A4A9E;--t10:#FFF4D1;--t11:#11713a;--t12:#FDE8E9;--t13:#7A5A00;--t14:#fff;--t15:#f3c4c7;--t16:#1F6B24;--t17:#E3F4E9;--t18:#001A5E;--t19:#B08400;--t20:#A80F15;--t21:0 1px 2px rgba(0,26,94,.06);--t22:rgba(127,168,240,.30);--t23:rgba(127,168,240,.12);--t24:rgba(0,26,94,.18);--t25:rgba(0,26,94,.12);--t26:#FFFFFF;--t27:#E3ECF9;--t28:#CFDDF1;--t29:#F4F8FF;--t30:#DCE7F7;--t31:#fff;--t32:#FFF6DA;--t33:#FFFBEC;--t34:#FFF3F3;--t35:#C3CBDF;--t36:none;--t37:#C4141B;}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--t0:#0A1230;--t1:#162150;--t2:#F2F5FD;--t3:#FF8A8F;--t4:#0E1739;--t5:#5468AB;--t6:#B7C1DE;--t7:#33417A;--t8:#223069;--t9:#94B8FF;--t10:#3A2E05;--t11:#6fd69a;--t12:#3a1013;--t13:#F7C52E;--t14:#06102c;--t15:#5a2025;--t16:#7BDB9B;--t17:#0f3320;--t18:#94B8FF;--t19:#D9A400;--t20:#F0444B;--t21:0 1px 0 rgba(150,180,255,.07) inset;--t22:rgba(112,152,255,.62);--t23:rgba(80,120,235,.30);--t24:rgba(0,0,0,.45);--t25:rgba(0,0,0,.45);--t26:#86A5EE;--t27:#4562B4;--t28:#2B4080;--t29:#86A5EE;--t30:#3C58A8;--t31:#DDE6FF;--t32:#2C3A7C;--t33:#26294A;--t34:#2E1F49;--t35:#4B5B93;--t36:brightness(.84) saturate(1.08);--t37:#F7C52E;}}
+:root[data-theme=dark]{--t0:#0A1230;--t1:#162150;--t2:#F2F5FD;--t3:#FF8A8F;--t4:#0E1739;--t5:#5468AB;--t6:#B7C1DE;--t7:#33417A;--t8:#223069;--t9:#94B8FF;--t10:#3A2E05;--t11:#6fd69a;--t12:#3a1013;--t13:#F7C52E;--t14:#06102c;--t15:#5a2025;--t16:#7BDB9B;--t17:#0f3320;--t18:#94B8FF;--t19:#D9A400;--t20:#F0444B;--t21:0 1px 0 rgba(150,180,255,.07) inset;--t22:rgba(112,152,255,.62);--t23:rgba(80,120,235,.30);--t24:rgba(0,0,0,.45);--t25:rgba(0,0,0,.45);--t26:#86A5EE;--t27:#4562B4;--t28:#2B4080;--t29:#86A5EE;--t30:#3C58A8;--t31:#DDE6FF;--t32:#2C3A7C;--t33:#26294A;--t34:#2E1F49;--t35:#4B5B93;--t36:brightness(.84) saturate(1.08);--t37:#F7C52E;}
+
 /* lettertypen zelf meegeleverd (SIL Open Font License, zie fonts/) */
 @font-face{font-family:"Russo One";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/russo-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
@@ -40,9 +45,9 @@
    LAYOUT: navy kop met logo en tabbalk, één kolom tot 760px, kaarten die op telefoon stapelen. */
 :root{color-scheme:light dark;
 --navy:#001A5E;--red:#E41B23;--blue:#0A4A9E;--yel:#F2B705;
---bg:light-dark(#F3F5FA,#070D24);--card:light-dark(#FFFFFF,#101A3D);--ink:light-dark(#0B1430,#EEF1F8);
---mute:light-dark(#5A6382,#A3ACC8);--line:light-dark(#DDE2EE,#24305A);--soft:light-dark(#E8ECF6,#18234C);
---accent:light-dark(#0A4A9E,#7FA8F0)}
+--bg:var(--t0);--card:var(--t1);--ink:var(--t2);--redt:var(--t3);--field:var(--t4);--fline:var(--t5);
+--mute:var(--t6);--line:var(--t7);--soft:var(--t8);
+--accent:var(--t9)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -90,7 +95,7 @@ textarea{width:100%;min-height:120px}
 .facts{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:15px;margin:6px 0 10px}
 .facts b{color:var(--ink)}
 .note{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0}
-.warn{background:light-dark(#FFF4D1,#3A2E05);border-radius:10px;padding:10px 12px;margin:10px 0}
+.warn{background:var(--t10);border-radius:10px;padding:10px 12px;margin:10px 0}
 .team{display:grid;gap:8px}
 .team .tn{font-weight:700;font-size:17px;width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -121,10 +126,10 @@ th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white
 th{font-size:13px;color:var(--mute);font-weight:600}
 td.n,th.n{text-align:left;white-space:normal;width:100%}
 td.pl{font-family:"Russo One",sans-serif;text-align:left}
-tr.top1 td.pl{color:var(--red)}
+tr.top1 td.pl{color:var(--redt)}
 .saldo{font-weight:700}
-.ok{color:light-dark(#11713a,#6fd69a);font-weight:700}
-.bad{color:var(--red);font-weight:700}
+.ok{color:var(--t11);font-weight:700}
+.bad{color:var(--redt);font-weight:700}
 .empty{color:var(--mute);text-align:center;padding:30px 10px}
 .final-list{list-style:none;padding:0;margin:0}
 .final-list li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -134,7 +139,7 @@ tr.top1 td.pl{color:var(--red)}
  table{font-size:14px}th,td{padding:7px 4px}.hide-s{display:none}}
 @media(prefers-reduced-motion:no-preference){.var,.game{transition:border-color .2s}}
 .hero p{margin:0 0 10px}
-.safety{background:light-dark(#FDE8E9,#3a1013);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;margin:12px 0}
+.safety{background:var(--t12);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;margin:12px 0}
 .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .toc a{background:var(--soft);color:var(--ink);text-decoration:none;border-radius:20px;padding:8px 14px;font-weight:600;font-size:15px}
 .scn{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;margin:14px 0 8px}
@@ -148,7 +153,7 @@ svg.hs .lbl{font:700 9px Barlow,sans-serif;text-anchor:middle;dominant-baseline:
 svg.hs .out{opacity:.35}
 svg.hs .drag{cursor:grab}
 .result{min-height:52px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:17px}
-.result b.g{color:light-dark(#9a7300,#F2B705)}.result b.r{color:var(--red)}
+.result b.g{color:var(--t13)}.result b.r{color:var(--redt)}
 ul.rules{padding-left:20px;margin:6px 0 0}ul.rules li{margin:4px 0}
 .throws{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .throws figure{margin:0;background:var(--soft);border-radius:12px;padding:10px}
@@ -206,7 +211,7 @@ details[open] summary::after{content:"－"}
 .rhead .toc{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;padding-bottom:4px;scrollbar-width:none}
 .rhead .toc::-webkit-scrollbar{display:none}
 .toc a{flex:none;gap:6px;padding:6px 12px 6px 6px;min-height:40px;font-size:15px}
-.toc a i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--btn-line);color:light-dark(#fff,#06102c);font-size:13px}
+.toc a i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--btn-line);color:var(--t14);font-size:13px}
 .rule{scroll-margin-top:128px;padding:18px}
 .rh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .rh h3{margin:0;font-size:22px;font-family:"Russo One",sans-serif;font-weight:400}
@@ -220,8 +225,8 @@ details[open] summary::after{content:"－"}
 .throws figure{display:grid;grid-template-columns:minmax(0,1fr);padding:8px 10px}
 .throws figcaption{font-size:14px;font-weight:600}
 .box{border-radius:12px;padding:12px 14px;margin-top:12px}
-.warn-box{background:light-dark(#FDE8E9,#3a1013);border-left:4px solid var(--red)}
-.warn-box table{margin:8px 0 4px}.warn-box td{white-space:normal;text-align:left;border-color:light-dark(#f3c4c7,#5a2025);padding:6px 4px;font-size:15px}
+.warn-box{background:var(--t12);border-left:4px solid var(--red)}
+.warn-box table{margin:8px 0 4px}.warn-box td{white-space:normal;text-align:left;border-color:var(--t15);padding:6px 4px;font-size:15px}
 .warn-box td:last-child{text-align:right}
 .cases{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
 .cases li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:baseline;background:var(--soft);border-radius:10px;padding:9px 12px;font-size:15px}
@@ -234,7 +239,7 @@ details[open] summary::after{content:"－"}
 .toc.steps a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:58px;padding:6px 2px 5px;border-radius:12px;font-size:12.5px;line-height:1.15;text-align:center;box-shadow:0 3px 0 var(--btn-line)}
 .toc.steps a i{width:26px;height:26px;font-size:14px}
 .toc.steps a span{display:block;white-space:normal}
-.toc.steps a.cur{background:var(--btn-line);color:light-dark(#fff,#06102c)}
+.toc.steps a.cur{background:var(--btn-line);color:var(--t14)}
 .toc.steps a.cur i{background:var(--red);color:#fff}
 @media(min-width:520px){.toc.steps a{font-size:14px}}
 .rule{scroll-margin-top:96px}
@@ -250,11 +255,14 @@ details[open] summary::after{content:"－"}
 .sdot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2.5px solid #6b7186;vertical-align:-2px;flex:none}
 .sdot.g{background:#F2B705}.sdot.r{background:#E41B23}
 .qc.sc .result{height:auto;min-height:132px}
-.result b.ok{color:#2E7D32}.result b.no{color:#8a91a5}.result .hint2{display:block;margin-top:4px;color:var(--mute);font-size:14px}
+.result b.ok{color:var(--t16)}.result b.no{color:var(--mute)}.result .hint2{display:block;margin-top:4px;color:var(--mute);font-size:14px}
 svg.hs .glow{animation:cmglow 1.6s ease-in-out infinite}
 @keyframes cmglow{0%,100%{opacity:.35}50%{opacity:.95}}
 
 .result .nxt{display:block;margin-top:6px}
+
+.toss{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);border-left:4px solid var(--accent);font-size:15px}
+.toss .t{display:block;font-size:17px;margin-bottom:4px}.toss p{margin:0}.toss ul{margin:8px 0;padding-left:20px}.toss li{margin:4px 0}
 
 .welcome{display:grid;gap:12px;max-width:560px;margin:0 auto;position:relative;z-index:2;padding-top:18px;background:linear-gradient(to bottom,transparent,var(--bg) 18px)}
 .welcome h2{text-align:center}
@@ -286,8 +294,8 @@ svg.hs .glow{animation:cmglow 1.6s ease-in-out infinite}
 .timer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .timer .clock{font-family:"Russo One",sans-serif;font-size:28px;min-width:84px}
 .timer .sq{width:44px;padding:0;font-size:20px}
-.timer.over .clock{color:var(--red)}
-.timer .tmsg{flex-basis:100%;color:var(--red);font-weight:700}
+.timer.over .clock{color:var(--redt)}
+.timer .tmsg{flex-basis:100%;color:var(--redt);font-weight:700}
 .ask{margin-top:12px}
 .ask h3{margin-bottom:10px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -295,7 +303,7 @@ svg.hs .glow{animation:cmglow 1.6s ease-in-out infinite}
 .opts button .mini{margin-bottom:2px}
 .opts button small{display:block;font-weight:400;color:var(--mute)}
 .opts button.g{border:2px solid var(--yel)}.opts button.r{border:2px solid var(--red)}
-.flash{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#E3F4E9,#0f3320);font-weight:600}
+.flash{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--t17);font-weight:600}
 .log{list-style:none;padding:0;margin:8px 0 0}
 .log li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
 .log li span{overflow-wrap:anywhere}.log li span:last-child{font-weight:700;text-align:right;max-width:50%}
@@ -326,24 +334,24 @@ a.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
 .lead{font-size:18px;font-weight:600;margin:4px 0 14px}
 
 /* ---- eenduidige knoppen in de hele app ---- */
-:root{--btn-line:light-dark(#001A5E,#7FA8F0);--btn-red-dark:#A80F15}
+:root{--btn-line:var(--t18);--btn-red-dark:#A80F15}
 button,.btn,.toc a{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--btn-line);background:var(--card);color:var(--btn-line);box-shadow:0 3px 0 var(--btn-line);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .06s,box-shadow .06s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:active:not(:disabled),.btn:active,.toc a:active{transform:translateY(3px);box-shadow:0 0 0 var(--btn-line)}
 button.primary,.btn.primary{background:var(--red);border-color:var(--btn-red-dark);color:#fff;box-shadow:0 3px 0 var(--btn-red-dark)}
 button.primary:active:not(:disabled),.btn.primary:active{box-shadow:0 0 0 var(--btn-red-dark)}
-button.on,:root[data-theme=dark] button.on{background:var(--btn-line);border-color:var(--btn-line);color:light-dark(#fff,#06102c)}
+button.on,:root[data-theme=dark] button.on{background:var(--btn-line);border-color:var(--btn-line);color:var(--t14)}
 button:disabled{opacity:.45;cursor:default;box-shadow:none}
 .toc a{min-height:44px;padding:8px 16px;border-radius:22px;font-size:15px}
 .choice{display:grid;justify-content:stretch;align-items:start;text-align:left;border:2px solid #E41B23;box-shadow:0 4px 0 #E41B23;padding:18px 20px;border-radius:18px}
 .choice:active{transform:translateY(4px);box-shadow:none!important}
 .opts button{display:flex}
-.opts button.g{border-color:#B08400;box-shadow:0 3px 0 #B08400;color:var(--ink)}
-.opts button.r{border-color:var(--btn-red-dark);box-shadow:0 3px 0 var(--btn-red-dark);color:var(--ink)}
+.opts button.g{border-color:var(--t19);box-shadow:0 3px 0 var(--t19);color:var(--ink)}
+.opts button.r{border-color:var(--t20);box-shadow:0 3px 0 var(--t20);color:var(--ink)}
 .opts button:not(.g):not(.r){color:var(--ink)}
 .game .help{width:calc(100% - 20px);margin:6px 10px 12px;min-height:40px;font-size:14px;border-radius:10px;border:2px solid var(--btn-line);box-shadow:0 3px 0 var(--btn-line);color:var(--btn-line)}
 .qnav button,.step button,.timer .sq{padding:0}
 #lanes button,#mins button{color:var(--btn-line)}
-#lanes button.on,#mins button.on{color:light-dark(#fff,#06102c)}
+#lanes button.on,#mins button.on{color:var(--t14)}
 select{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--btn-line);background:var(--card);color:var(--ink)}
 
 .intro.compact .bubble{font-size:15px;padding:10px 12px;line-height:1.35}.intro.compact .bubble b{font-size:17px}
@@ -356,7 +364,7 @@ body.on-start main{padding-bottom:6px}
 .qc{display:flex;flex-direction:column}.qc>p{margin-bottom:12px}
 .qc .listen{margin-top:auto;align-self:flex-start;min-height:40px;font-size:15px}
 .qc.speaking{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
-.listen.on{background:var(--btn-line);color:light-dark(#fff,#06102c)}
+.listen.on{background:var(--btn-line);color:var(--t14)}
 
 .bubble .listen{display:flex;margin-top:10px;min-height:38px;font-size:15px}
 #v-snel .snelbtn{justify-content:center;text-align:center;box-sizing:border-box;max-width:100%}
@@ -388,6 +396,59 @@ body.on-start main{padding-bottom:6px}
 body.test header::after{content:"TEST";position:absolute;right:12px;top:12px;z-index:3;background:#F2B705;color:#0B1430;font-weight:700;font-size:13px;letter-spacing:1px;padding:3px 10px;border-radius:999px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;width:min(92vw,460px);box-sizing:border-box;background:var(--red);color:#fff;font-weight:700;padding:12px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);text-align:center}
 #toast[hidden]{display:none}
+
+/* ---- weergave: licht en donker, samen afgestemd ---- */
+/* light-dark(a,b) wordt door build.py omgezet naar variabelen, zodat ook oudere telefoons het goed tonen */
+.card,.var,.qc{box-shadow:var(--t21)}
+.card{border-color:var(--line)}
+input,textarea{background:var(--field);border:1.5px solid var(--fline)}
+::placeholder{color:var(--mute);opacity:.85}
+/* spelleider: zachte gloed, zodat de donkerblauwe jas ook in donker goed uitkomt */
+.intro::before{content:"";position:absolute;left:-20%;top:0;width:88%;height:100%;border-radius:50%;background:radial-gradient(closest-side,var(--t22),var(--t23) 60%,transparent)}
+.intro-img{height:min(calc(var(--ih)*1.32),114vw,640px);filter:drop-shadow(0 8px 10px var(--t24))}
+.bubble,.bubble::after{border-color:var(--btn-line)}
+.intro .bubble{box-shadow:0 6px 18px var(--t25)}
+.qimg{background:radial-gradient(circle at 50% 42%,var(--t26),var(--t27) 55%,var(--t28))}
+.coach{align-items:center}
+.coach img{width:72px;height:104px;padding:5px 3px 0;border-radius:16px;background:radial-gradient(circle at 50% 38%,var(--t29),var(--t30));box-sizing:border-box}
+.coach .bubble{margin:0}.coach .bubble::after{bottom:calc(50% - 10px)}
+.versie{opacity:1}.versie button{all:unset;cursor:pointer;color:var(--accent);font-weight:600;padding:14px 6px;margin:-14px -2px;text-decoration:underline;text-underline-offset:2px}
+.versie button:focus-visible{outline:3px solid var(--yel);border-radius:6px}
+.dot{box-shadow:0 0 0 2px var(--t31)}
+#mins{display:grid;grid-template-columns:repeat(5,1fr)}#mins button{padding:8px 2px;font-size:15px;white-space:nowrap}
+tr.top1 td{background:var(--t32)}tr.top1 td:first-child{border-radius:10px 0 0 10px}tr.top1 td:last-child{border-radius:0 10px 10px 0}
+td:first-child,th:first-child{padding-left:8px}td:last-child,th:last-child{padding-right:8px}
+.tm.g{background:var(--t33)}.tm.r{background:var(--t34)}
+.sc-dots i:not(.on),#q-dots i:not(.on){background:var(--t35)}
+.hint+.slot{margin-top:12px}
+svg.hs,.qc>svg,.throws figure:last-child svg{filter:var(--t36)}
+tr.top1 td.pl,tr.top1 .pl{color:var(--t37)}
+#v-start .welcome .hint{margin:4px auto 0}#v-start .welcome .versie{margin:-8px auto 0}
+
+/* toss: alleen zichtbaar vóór beurt 1 */
+.tosskeuze{margin-top:8px;padding:10px 12px;border:1.5px dashed var(--fline);border-radius:12px;font-size:15px}
+.tosskeuze p{margin:0 0 8px}
+.tosskeuze .opts button{min-height:44px;flex-direction:row;gap:8px;padding:6px 10px;overflow-wrap:anywhere}
+.tosskeuze .opts button .mini{margin:0}
+.tosskeuze .opts button.on{color:var(--t14)}
+
+#v-snel .snelbtn{display:flex;width:fit-content;margin-inline:auto}
+
+/* toss: link en venster */
+.tosslink,.tosslink:active:not(:disabled){display:block;width:100%;border:0;border-radius:8px;box-shadow:none;transform:none;background:none;padding:6px 0;min-height:44px;text-align:left;font-weight:400;font-size:inherit;line-height:inherit;color:var(--ink)}
+.tosslink span{color:var(--accent);font-weight:700;white-space:nowrap}
+.qc .tosslink{margin:-4px 0 10px;font-size:17px;line-height:1.5}
+.tosskeuze .tosslink{margin:-8px 0 2px}
+#tossvenster{position:fixed;inset:auto 0 0;width:100%;max-width:560px;max-height:88vh;margin:0 auto;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--card);color:var(--ink);box-shadow:0 -8px 30px rgba(0,0,0,.35);overflow:auto}
+#tossvenster::backdrop{background:rgba(4,10,32,.62)}
+#tossvenster .in{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+#tossvenster .t{display:block;font-family:"Russo One",sans-serif;font-weight:400;font-size:21px;margin-bottom:8px}
+#tossvenster p{margin:0}#tossvenster ul{margin:10px 0;padding-left:20px}#tossvenster li{margin:6px 0}
+#tosssluit{width:100%;margin-top:16px}
+html.venster{overflow:hidden}
+@media(min-width:700px){#tossvenster{inset:0;margin:auto;height:fit-content;border-radius:20px}}
+@media(prefers-reduced-motion:no-preference){#tossvenster[open]{animation:tossop .22s ease-out}@keyframes tossop{from{transform:translateY(40px);opacity:0}}}
+b .bij{font-style:normal;font-weight:400}
 
 </style>
 </head>
@@ -445,7 +506,7 @@ body.test header::after{content:"TEST";position:absolute;right:12px;top:12px;z-i
       </div>
       <div class="qc" data-card="2">
         <svg viewBox="0 0 240 140" aria-hidden="true"><defs><clipPath id="lc3"><rect width="240" height="140" rx="12"/></clipPath></defs><g clip-path="url(#lc3)"><rect width="240" height="140" fill="url(#cm-lane)"/><g stroke="#9fb3cc" stroke-width=".5" opacity=".5"><line x1="100" y1="77" x2="124" y2="80"/><line x1="102" y1="71" x2="121" y2="73"/><line x1="41" y1="71" x2="60" y2="68"/><line x1="174" y1="21" x2="188" y2="20"/><line x1="20" y1="107" x2="40" y2="110"/><line x1="9" y1="128" x2="35" y2="128"/><line x1="144" y1="84" x2="155" y2="87"/><line x1="3" y1="73" x2="12" y2="73"/><line x1="42" y1="39" x2="50" y2="36"/><line x1="102" y1="63" x2="125" y2="64"/><line x1="114" y1="87" x2="131" y2="89"/><line x1="146" y1="65" x2="159" y2="63"/><line x1="219" y1="129" x2="243" y2="127"/><line x1="156" y1="48" x2="168" y2="47"/><line x1="64" y1="18" x2="85" y2="21"/><line x1="88" y1="112" x2="103" y2="113"/></g><rect width="240" height="6" fill="#E41B23"/><rect y="134" width="240" height="6" fill="#E41B23"/></g><line x1="0" y1="70" x2="240" y2="70" stroke="#0B1C4D" stroke-width=".8" opacity=".5"/><rect width="240" height="140" rx="12" fill="url(#cm-gloss)"/><g filter="url(#cm-sh)"><use href="#st-g" transform="translate(30 70) rotate(166) scale(0.694)"/><use href="#st-r" transform="translate(56 70) rotate(12) scale(0.694)"/><use href="#st-g" transform="translate(82 70) rotate(18) scale(0.694)"/><use href="#st-r" transform="translate(108 70) rotate(137) scale(0.694)"/><use href="#st-g" transform="translate(134 70) rotate(24) scale(0.694)"/><use href="#st-r" transform="translate(160 70) rotate(93) scale(0.694)"/><use href="#st-g" transform="translate(186 70) rotate(149) scale(0.694)"/><use href="#st-r" transform="translate(212 70) rotate(14) scale(0.694)"/></g><text x="30" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#001A5E" font-family="Barlow,sans-serif">start</text><text x="212" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#001A5E" font-family="Barlow,sans-serif">laatste</text></svg>
-        <h3>Om en om, 4 stenen</h3><p>Geel begint de eerste beurt. Daarna begint het team dat de vorige beurt won. Geen punten? Dan begint hetzelfde team opnieuw. Na een roller begint het team dat de roller gooide.</p><button class="listen" data-seg="4"><svg class="spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span>Luister</span></button>
+        <h3>Om en om, 4 stenen</h3><p>Geel begint de eerste beurt. Daarna begint het team dat de vorige beurt won. Geen punten? Dan begint hetzelfde team opnieuw. Na een roller begint het team dat de roller gooide.</p><button type="button" class="tosslink" data-toss>Officieel toernooi? Dan bepaalt een toss wie begint. <span>Zo werkt de toss ›</span></button><button class="listen" data-seg="4"><svg class="spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span>Luister</span></button>
       </div>
       <div class="qc" data-card="3">
         <div class="qimg"><img src="img/meet.webp" alt="" loading="lazy"></div>
@@ -524,12 +585,24 @@ body.test header::after{content:"TEST";position:absolute;right:12px;top:12px;z-i
         <span class="o g">1</span><span class="o r">2</span><span class="o g">3</span><span class="o r">4</span><span class="o g">5</span><span class="o r">6</span><span class="o g">7</span><span class="o r last">8</span>
       </div>
       <ul class="cases">
-        <li><span>Eerste beurt</span><b>Geel begint</b></li>
+        <li><span>Eerste beurt</span><b>Geel begint <i class="bij">(of door toss bepaald, zie uitleg hieronder)</i></b></li>
         <li><span>Beurt gewonnen</span><b>De winnaar begint</b></li>
         <li><span>Geen punten</span><b>Wie deze beurt begon, begint opnieuw</b></li>
         <li><span>Roller</span><b>Wie de roller gooide, begint</b></li>
       </ul>
       <p class="sub">De laatste steen (8) is een voordeel: daarmee kun je nog alles veranderen.</p>
+      <div class="toss" id="r-toss">
+        <b class="t">Officieel toernooi: toss</b>
+        <p>Bij het officiële toernooi van Curling Montfoort begint niet automatisch geel, maar bepaalt een toss welk team begint:</p>
+        <ul>
+          <li>Van elk team schuift één speler een steen, allebei tegelijk.</li>
+          <li>Kom zo dicht mogelijk bij het stootkussen aan het eind van de baan, <b>zonder het te raken</b>.</li>
+          <li>Het team dat het dichtst bij het stootkussen ligt, wint de toss en begint.</li>
+          <li><b>Fout:</b> een roller of een steen tegen het stootkussen. Met een fout kun je de toss niet winnen.</li>
+          <li>Beide teams fout? Dan gaat de toss opnieuw.</li>
+        </ul>
+        <p>De toss is er alleen aan het begin van de wedstrijd. Daarna gelden de gewone regels. <b>Zonder toss begint altijd geel.</b></p>
+      </div>
     </article>
 
     <article class="card rule" id="r-telling">
@@ -579,6 +652,7 @@ body.test header::after{content:"TEST";position:absolute;right:12px;top:12px;z-i
   <section id="v-schema"><div id="t-schema"></div></section>
   <section id="v-stand"><div id="t-stand"></div></section>
 </main>
+<dialog id="tossvenster" aria-labelledby="tosstitel"><div class="in"><div id="tosstekst"></div><button type="button" class="primary" id="tosssluit">Sluiten</button></div></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 // Rekenkern Curling Montfoort toernooi
@@ -884,7 +958,7 @@ const CM = (() => {
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VERSIE = '1.041', TEST = /-test\//i.test(location.pathname); // testomgeving: eigen adres, eigen opslag
+const VERSIE = '1.051', TEST = /-test\//i.test(location.pathname); // testomgeving: eigen adres, eigen opslag
 const KEY = TEST ? 'cm-toernooi-test-v1' : 'curling-montfoort-v1';
 let S = { np: 12, names: '', lanes: 1, mins: 60, start: '19:00', plan: null, confirm: null };
 try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) S = { ...S, ...d, confirm: null }; } catch (e) {}
@@ -1050,7 +1124,7 @@ function renderSchema() {
     const ph = sl[0].phase === 'final' ? `Finaleronde ${++fin}` : pl.mode === 'hussel' ? `Speelronde ${i + 1}` : `Ronde ${i + 1}`;
     return `<div class="slot"><div class="time">${hm(s)}<small>tot ${hm(s + v.dur)}</small></div><div><div class="phase">${ph}</div><div class="games">${sl.map(g => {
       const open = pl.mode === 'hussel' || resolved(pl, g).geel != null;
-      const fl = g.phase === 'final' ? `${poulesFlag && redo(g) ? '<div class="phase" style="padding:6px 12px 0;color:var(--red)">Andere finalisten: uitslag opnieuw invullen</div>' : ''}<div class="phase" style="padding:6px 12px 0">Om plaats ${2 * g.rank - 1} en ${2 * g.rank}</div>` : '';
+      const fl = g.phase === 'final' ? `${poulesFlag && redo(g) ? '<div class="phase" style="padding:6px 12px 0;color:var(--redt)">Andere finalisten: uitslag opnieuw invullen</div>' : ''}<div class="phase" style="padding:6px 12px 0">Om plaats ${2 * g.rank - 1} en ${2 * g.rank}</div>` : '';
       const win = done(g) ? (g.sg > g.sr ? 'geel' : g.sr > g.sg ? 'rood' : '') : '';
       return `<div class="game">${een ? '' : `<div class="lane ${g.lane}">${laneName(g.lane)}</div>`}${fl}
         <div class="side ${win === 'geel' ? 'win' : ''}"><span class="stone s-geel" title="Geel"></span>${name(g, 'geel')}<input data-g="${g.id}" data-s="sg" inputmode="numeric" type="number" min="0" max="99" aria-label="Score geel" value="${g.sg ?? ''}" ${open ? '' : 'disabled'}></div>
@@ -1058,7 +1132,7 @@ function renderSchema() {
     }).join('')}</div></div></div>`;
   }).join('');
   el.innerHTML = `<div class="card"><h2>Schema</h2>
-    <p class="hint">${hm(toMin(S.start))} uitleg (5 min) · wedstrijden van ${v.dur} min · wissel ${v.w} min. Geel begint met werpen. Een begonnen beurt mag na de tijd worden afgemaakt. Vul per wedstrijd de stenenpunten in.</p>${redoR.length ? `<div class="warn" role="status">De finalisten zijn veranderd door een andere poule-uitslag. Vul de uitslag opnieuw in van de finale om plaats ${redoR.join(' en van de finale om plaats ')}.</div>` : ''}
+    <p class="hint">${hm(toMin(S.start))} uitleg (5 min) · wedstrijden van ${v.dur} min · wissel ${v.w} min. Geel begint met werpen, tenzij een toss is gespeeld. Een begonnen beurt mag na de tijd worden afgemaakt. Vul per wedstrijd de stenenpunten in.</p>${redoR.length ? `<div class="warn" role="status">De finalisten zijn veranderd door een andere poule-uitslag. Vul de uitslag opnieuw in van de finale om plaats ${redoR.join(' en van de finale om plaats ')}.</div>` : ''}
     ${rows}</div>`;
   pl.finSig = finSig(pl);
   el.querySelectorAll('[data-help]').forEach(b => b.onclick = () => { H().cur = 'g' + b.dataset.help; freshHulp(); save(); go('score'); });
@@ -1222,8 +1296,9 @@ const H = () => { S.hulp = S.hulp || { cur: 'vrij', games: {}, dur: 20 }; return
 const hg = k => { const h = H(); return h.games[k] = h.games[k] || { b: [], acc: 0, since: null }; };
 const CN = { g: 'Geel', r: 'Rood' };
 
-function calcBeurten(bs) {
-  let g = 0, r = 0, starter = 'g';
+// eerste beurt: altijd geel, tenzij bij een toss voor rood is gekozen (st.toss = 'r')
+function calcBeurten(bs, eerste) {
+  let g = 0, r = 0, starter = eerste === 'r' ? 'r' : 'g';
   const log = bs.map(b => {
     let to = null, pts = 0, next = starter;
     if (b.t === 'win') { to = b.c; pts = b.n + 1; next = b.c; }
@@ -1288,7 +1363,7 @@ async function schermAan(aan) {
 function renderScore() {
   const h = H();
   if (h.cur !== 'vrij' && !curGame()) h.cur = 'vrij';
-  const k = h.cur, st = hg(k), nm = sideNames(k), c = calcBeurten(st.b), game = curGame();
+  const k = h.cur, st = hg(k), nm = sideNames(k), c = calcBeurten(st.b, st.toss), game = curGame();
   const games = gameList();
   const picker = games.length ? `<select class="picker" id="pick" aria-label="Wedstrijd kiezen"><option value="vrij">Vrij spelen (zonder schema)</option>${games.map(({ g, i }) => {
     const n = sideNames('g' + g.id); return `<option value="g${g.id}" ${k === 'g' + g.id ? 'selected' : ''}>${done(g) ? '✓ ' : ''}${S.plan.mode === 'hussel' ? 'Speelronde' : 'Ronde'} ${i + 1} · ${oneLane(S.plan) ? '' : laneName(g.lane) + ' · '}${esc(n.g)} – ${esc(n.r)}</option>`; }).join('')}</select>` : '';
@@ -1308,6 +1383,7 @@ function renderScore() {
     </div>
     <div class="coach"><img id="coachimg" src="img/${over && !flash ? 'horloge' : pose}.webp" alt=""><div class="bubble">${flash || (af ? slot : over ? 'De tijd is om! Maak deze beurt nog af.' : st.b.length ? 'Tik na elke beurt wie het dichtst bij lag. Ik tel mee.' : 'Speel de eerste beurt. Daarna tik je hieronder wie het dichtst bij lag, en ik tel mee.')}</div></div>
     <div class="next" style="margin-top:10px">${af ? `Wedstrijd afgelopen: ${c.g} – ${c.r}` : `<span class="mini ${c.starter}"></span>${esc(nm[c.starter])} begint beurt ${st.b.length + 1}`}</div>
+    ${st.b.length || af ? '' : `<div class="tosskeuze"><p id="tossuitleg"><b>Zonder toss begint altijd geel.</b> Toss gespeeld? Kies wie de toss won:</p><button type="button" class="tosslink" data-toss><span>Zo werkt de toss ›</span></button><div class="opts" role="group" aria-labelledby="tossuitleg">${['g', 'r'].map(x => `<button data-a="toss-${x}" class="${c.starter === x ? 'on' : ''}" aria-pressed="${c.starter === x}"><span class="mini ${x}"></span><span>${esc(nm[x])}</span></button>`).join('')}</div></div>`}
     <div class="timer ${over ? 'over' : ''}"><span class="clock" id="clock">${mmss(ms)}</span>
       ${st.since || st.acc ? `<button data-a="tstart">${st.since ? 'Pauze' : 'Verder'}</button><button data-a="treset">Reset</button>` : `${game ? '' : '<button class="sq" data-a="dmin" aria-label="Minuut minder">−</button><button class="sq" data-a="dplus" aria-label="Minuut meer">+</button>'}<button data-a="tstart">Start tijd</button>`}
       <span class="tmsg" id="tmsg">${af ? 'Tijd om.' : over ? 'Tijd om: maak deze beurt nog af.' : ''}</span></div>
@@ -1331,7 +1407,7 @@ function act(a) {
   const h = H(), st = hg(h.cur), nm = sideNames(h.cur);
   const add = b => {
     if (left(st) <= 0) b.na = true;
-    st.b.push(b); const c = calcBeurten(st.b), e = c.log[c.log.length - 1];
+    st.b.push(b); const c = calcBeurten(st.b, st.toss), e = c.log[c.log.length - 1];
     flash = e.t === 'win' ? `Mooi! ${esc(nm[e.to])} krijgt ${e.pts} punten en begint de volgende beurt.` : e.t === 'roller' ? `Roller van ${esc(nm[e.c])}! ${esc(nm[e.to])} krijgt ${e.pts} punten. ${esc(nm[e.c])} begint.` : 'Nulscore: niemand krijgt punten. Hetzelfde team begint opnieuw.';
     if (b.na) { // tijd om en beurt afgemaakt: geen volgende beurt, maar afronden
       const eind = curGame() ? 'De tijd is om: zet de uitslag in het schema.' : `De tijd is om. Eindstand: ${c.g} – ${c.r}.`;
@@ -1347,13 +1423,14 @@ function act(a) {
   else if (a.startsWith('rc-')) step = { s: 'rs', c: a[3] };
   else if (a.startsWith('rs-')) add({ t: 'roller', c: step.c, s: +a.slice(3) });
   else if (a === 'back') step = { s: 'who' };
+  else if (a.startsWith('toss-')) { if (a[5] === 'r') st.toss = 'r'; else delete st.toss; save(); }
   else if (a === 'undo') { st.b.pop(); flash = 'Laatste beurt is weggehaald.'; pose = 'denkt'; step = { s: 'who' }; save(); }
   else if (a === 'tstart') { if (st.since) { st.acc += Date.now() - st.since; st.since = null; } else st.since = Date.now(); save(); }
   else if (a === 'treset') { st.acc = 0; st.since = null; st.om = false; st.b.forEach(b => delete b.na); save(); }
   else if (a === 'dmin') { h.dur = Math.max(5, h.dur - 1); save(); }
   else if (a === 'dplus') { h.dur = Math.min(60, h.dur + 1); save(); }
   else if (a === 'new') { h.games.vrij = { b: [], acc: 0, since: null }; flash = ''; pose = 'scorebord'; save(); }
-  else if (a === 'save') { const g = curGame(), c = calcBeurten(st.b); g.sg = c.g; g.sr = c.r; flash = 'Uitslag staat in het schema.'; pose = 'juicht'; save(); renderNav(); }
+  else if (a === 'save') { const g = curGame(), c = calcBeurten(st.b, st.toss); g.sg = c.g; g.sr = c.r; flash = 'Uitslag staat in het schema.'; pose = 'juicht'; save(); renderNav(); }
   renderScore();
 }
 
@@ -1488,8 +1565,31 @@ window.cmSwooshNow = (box, dir) => { box._quiet = Date.now() + 700; window.cmSwo
 if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (err) {} }
 window.addEventListener('hashchange', show);
 // versienummer op het startscherm; in de testomgeving ook een duidelijk label
-$('#versie').textContent = 'Versie ' + VERSIE + (TEST ? ' · testomgeving' : '');
+const WEERGAVE = { auto: 'automatisch', light: 'licht', dark: 'donker' };
+function toonWeergave() { $('#weergave').textContent = 'Weergave: ' + WEERGAVE[document.documentElement.dataset.theme || 'auto']; }
+$('#versie').innerHTML = `Versie ${VERSIE}${TEST ? ' · testomgeving' : ''} · <button type="button" id="weergave" aria-live="polite"></button>`;
+$('#weergave').onclick = () => { // automatisch (volgt de telefoon) → licht → donker
+  const el = document.documentElement, nu = el.dataset.theme || 'auto', volgende = { auto: 'light', light: 'dark', dark: 'auto' }[nu];
+  if (volgende === 'auto') delete el.dataset.theme; else el.dataset.theme = volgende;
+  try { volgende === 'auto' ? localStorage.removeItem('cm-weergave') : localStorage.setItem('cm-weergave', volgende); } catch (err) {}
+  toonWeergave();
+};
+toonWeergave();
 if (TEST) { document.body.classList.add('test'); document.title = 'TEST · ' + document.title; }
+// uitleg van de toss in een venster, zodat je blijft waar je bent; de tekst komt uit de complete spelregels
+const tv = $('#tossvenster');
+function tossDicht(terug) { if (!tv.open) return; tv.close(); document.documentElement.classList.remove('venster'); if (terug && history.state && history.state.toss) history.back(); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-toss]')) return;
+  if (!tv.showModal) { location.hash = '#r-toss'; return; } // heel oude browser
+  $('#tosstekst').innerHTML = $('#r-toss').innerHTML; $('#tosstekst .t').id = 'tosstitel';
+  document.documentElement.classList.add('venster'); tv.showModal(); tv.scrollTop = 0;
+  history.pushState({ toss: 1 }, ''); // terugknop van de telefoon sluit het venster
+});
+$('#tosssluit').onclick = () => tossDicht(true);
+tv.addEventListener('click', e => { if (e.target === tv) tossDicht(true); }); // naast het venster
+tv.addEventListener('cancel', e => { e.preventDefault(); tossDicht(true); }); // Esc
+window.addEventListener('popstate', () => tossDicht(false));
 // tik op het tabblad waar je al bent: gewoon naar boven
 document.addEventListener('click', e => { const a = e.target.closest('#nav a, header .top'); if (a && a.getAttribute('href') === (location.hash || '#start')) { e.preventDefault(); window.scrollTo(0, 0); } });
 setInterval(bewaakKlok, 1000);

@@ -25,6 +25,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Curling Montfoort">
 <title>Curling Montfoort Toernooi</title>
+<script>try{var w=localStorage.getItem("cm-weergave");if(w==="light"||w==="dark")document.documentElement.dataset.theme=w}catch(e){}</script>
 <link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* lettertypen zelf meegeleverd (SIL Open Font License, zie fonts/) */
@@ -40,9 +41,9 @@
    LAYOUT: navy kop met logo en tabbalk, één kolom tot 760px, kaarten die op telefoon stapelen. */
 :root{color-scheme:light dark;
 --navy:#001A5E;--red:#E41B23;--blue:#0A4A9E;--yel:#F2B705;
---bg:light-dark(#F3F5FA,#070D24);--card:light-dark(#FFFFFF,#101A3D);--ink:light-dark(#0B1430,#EEF1F8);
---mute:light-dark(#5A6382,#A3ACC8);--line:light-dark(#DDE2EE,#24305A);--soft:light-dark(#E8ECF6,#18234C);
---accent:light-dark(#0A4A9E,#7FA8F0)}
+--bg:light-dark(#EEF2FA,#0A1230);--card:light-dark(#FFFFFF,#162150);--ink:light-dark(#0B1430,#F2F5FD);--redt:light-dark(#C4141B,#FF8A8F);--field:light-dark(#FFFFFF,#0E1739);--fline:light-dark(#A9B4CF,#5468AB);
+--mute:light-dark(#525B7A,#B7C1DE);--line:light-dark(#D6DDEC,#33417A);--soft:light-dark(#E6ECF8,#223069);
+--accent:light-dark(#0A4A9E,#94B8FF)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -121,10 +122,10 @@ th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white
 th{font-size:13px;color:var(--mute);font-weight:600}
 td.n,th.n{text-align:left;white-space:normal;width:100%}
 td.pl{font-family:"Russo One",sans-serif;text-align:left}
-tr.top1 td.pl{color:var(--red)}
+tr.top1 td.pl{color:var(--redt)}
 .saldo{font-weight:700}
 .ok{color:light-dark(#11713a,#6fd69a);font-weight:700}
-.bad{color:var(--red);font-weight:700}
+.bad{color:var(--redt);font-weight:700}
 .empty{color:var(--mute);text-align:center;padding:30px 10px}
 .final-list{list-style:none;padding:0;margin:0}
 .final-list li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -135,6 +136,7 @@ tr.top1 td.pl{color:var(--red)}
 @media(prefers-reduced-motion:no-preference){.var,.game{transition:border-color .2s}}
 %%RCSS%%
 %%SCSS%%
+%%THEMA%%
 </style>
 </head>
 <body>
@@ -193,6 +195,7 @@ tr.top1 td.pl{color:var(--red)}
   <section id="v-schema"><div id="t-schema"></div></section>
   <section id="v-stand"><div id="t-stand"></div></section>
 </main>
+<dialog id="tossvenster" aria-labelledby="tosstitel"><div class="in"><div id="tosstekst"></div><button type="button" class="primary" id="tosssluit">Sluiten</button></div></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 %%ENGINE%%
@@ -367,7 +370,7 @@ function renderSchema() {
     const ph = sl[0].phase === 'final' ? `Finaleronde ${++fin}` : pl.mode === 'hussel' ? `Speelronde ${i + 1}` : `Ronde ${i + 1}`;
     return `<div class="slot"><div class="time">${hm(s)}<small>tot ${hm(s + v.dur)}</small></div><div><div class="phase">${ph}</div><div class="games">${sl.map(g => {
       const open = pl.mode === 'hussel' || resolved(pl, g).geel != null;
-      const fl = g.phase === 'final' ? `${poulesFlag && redo(g) ? '<div class="phase" style="padding:6px 12px 0;color:var(--red)">Andere finalisten: uitslag opnieuw invullen</div>' : ''}<div class="phase" style="padding:6px 12px 0">Om plaats ${2 * g.rank - 1} en ${2 * g.rank}</div>` : '';
+      const fl = g.phase === 'final' ? `${poulesFlag && redo(g) ? '<div class="phase" style="padding:6px 12px 0;color:var(--redt)">Andere finalisten: uitslag opnieuw invullen</div>' : ''}<div class="phase" style="padding:6px 12px 0">Om plaats ${2 * g.rank - 1} en ${2 * g.rank}</div>` : '';
       const win = done(g) ? (g.sg > g.sr ? 'geel' : g.sr > g.sg ? 'rood' : '') : '';
       return `<div class="game">${een ? '' : `<div class="lane ${g.lane}">${laneName(g.lane)}</div>`}${fl}
         <div class="side ${win === 'geel' ? 'win' : ''}"><span class="stone s-geel" title="Geel"></span>${name(g, 'geel')}<input data-g="${g.id}" data-s="sg" inputmode="numeric" type="number" min="0" max="99" aria-label="Score geel" value="${g.sg ?? ''}" ${open ? '' : 'disabled'}></div>
@@ -375,7 +378,7 @@ function renderSchema() {
     }).join('')}</div></div></div>`;
   }).join('');
   el.innerHTML = `<div class="card"><h2>Schema</h2>
-    <p class="hint">${hm(toMin(S.start))} uitleg (5 min) · wedstrijden van ${v.dur} min · wissel ${v.w} min. Geel begint met werpen. Een begonnen beurt mag na de tijd worden afgemaakt. Vul per wedstrijd de stenenpunten in.</p>${redoR.length ? `<div class="warn" role="status">De finalisten zijn veranderd door een andere poule-uitslag. Vul de uitslag opnieuw in van de finale om plaats ${redoR.join(' en van de finale om plaats ')}.</div>` : ''}
+    <p class="hint">${hm(toMin(S.start))} uitleg (5 min) · wedstrijden van ${v.dur} min · wissel ${v.w} min. Geel begint met werpen, tenzij een toss is gespeeld. Een begonnen beurt mag na de tijd worden afgemaakt. Vul per wedstrijd de stenenpunten in.</p>${redoR.length ? `<div class="warn" role="status">De finalisten zijn veranderd door een andere poule-uitslag. Vul de uitslag opnieuw in van de finale om plaats ${redoR.join(' en van de finale om plaats ')}.</div>` : ''}
     ${rows}</div>`;
   pl.finSig = finSig(pl);
   el.querySelectorAll('[data-help]').forEach(b => b.onclick = () => { H().cur = 'g' + b.dataset.help; freshHulp(); save(); go('score'); });
@@ -581,8 +584,31 @@ window.cmSwooshNow = (box, dir) => { box._quiet = Date.now() + 700; window.cmSwo
 if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (err) {} }
 window.addEventListener('hashchange', show);
 // versienummer op het startscherm; in de testomgeving ook een duidelijk label
-$('#versie').textContent = 'Versie ' + VERSIE + (TEST ? ' · testomgeving' : '');
+const WEERGAVE = { auto: 'automatisch', light: 'licht', dark: 'donker' };
+function toonWeergave() { $('#weergave').textContent = 'Weergave: ' + WEERGAVE[document.documentElement.dataset.theme || 'auto']; }
+$('#versie').innerHTML = `Versie ${VERSIE}${TEST ? ' · testomgeving' : ''} · <button type="button" id="weergave" aria-live="polite"></button>`;
+$('#weergave').onclick = () => { // automatisch (volgt de telefoon) → licht → donker
+  const el = document.documentElement, nu = el.dataset.theme || 'auto', volgende = { auto: 'light', light: 'dark', dark: 'auto' }[nu];
+  if (volgende === 'auto') delete el.dataset.theme; else el.dataset.theme = volgende;
+  try { volgende === 'auto' ? localStorage.removeItem('cm-weergave') : localStorage.setItem('cm-weergave', volgende); } catch (err) {}
+  toonWeergave();
+};
+toonWeergave();
 if (TEST) { document.body.classList.add('test'); document.title = 'TEST · ' + document.title; }
+// uitleg van de toss in een venster, zodat je blijft waar je bent; de tekst komt uit de complete spelregels
+const tv = $('#tossvenster');
+function tossDicht(terug) { if (!tv.open) return; tv.close(); document.documentElement.classList.remove('venster'); if (terug && history.state && history.state.toss) history.back(); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-toss]')) return;
+  if (!tv.showModal) { location.hash = '#r-toss'; return; } // heel oude browser
+  $('#tosstekst').innerHTML = $('#r-toss').innerHTML; $('#tosstekst .t').id = 'tosstitel';
+  document.documentElement.classList.add('venster'); tv.showModal(); tv.scrollTop = 0;
+  history.pushState({ toss: 1 }, ''); // terugknop van de telefoon sluit het venster
+});
+$('#tosssluit').onclick = () => tossDicht(true);
+tv.addEventListener('click', e => { if (e.target === tv) tossDicht(true); }); // naast het venster
+tv.addEventListener('cancel', e => { e.preventDefault(); tossDicht(true); }); // Esc
+window.addEventListener('popstate', () => tossDicht(false));
 // tik op het tabblad waar je al bent: gewoon naar boven
 document.addEventListener('click', e => { const a = e.target.closest('#nav a, header .top'); if (a && a.getAttribute('href') === (location.hash || '#start')) { e.preventDefault(); window.scrollTo(0, 0); } });
 setInterval(bewaakKlok, 1000);

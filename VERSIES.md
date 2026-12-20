@@ -10,6 +10,16 @@
 
 | Versie | Datum | Wat is er nieuw |
 |---|---|---|
+| 1.051 | 20 dec 2026 | Gesproken uitleg 'Om en om, vier stenen' opnieuw opgenomen, met de toss bij het officiële toernooi |
+| 1.050 | 20 dec 2026 | Schema: 'Geel begint met werpen, tenzij een toss is gespeeld' |
+| 1.049 | 20 dec 2026 | Complete spelregels, Wie begint: bij 'Geel begint' verwezen naar de toss |
+| 1.048 | 20 dec 2026 | Regel over de toss even groot en even donker als de overige tekst; link blijft blauw |
+| 1.047 | 20 dec 2026 | Uitleg van de toss opent in een venster over het scherm, vanuit de snelstart en de scorehulp; kaartje 'Om en om, 4 stenen' weer met de gewone regel (geel begint) en een aparte regel voor het officiële toernooi |
+| 1.046 | 20 dec 2026 | Snelstart 'Om en om, 4 stenen': zonder toss begint geel, bij het officiële toernooi bepaalt een toss wie begint; knoppen in de snelstart in het midden |
+| 1.045 | 20 dec 2026 | Toss: tekst over fouten duidelijker (roller of stootkussen is fout, met een fout kun je niet winnen, beide fout is opnieuw) |
+| 1.044 | 20 dec 2026 | Toss bij het officiële toernooi aangevuld (stootkussen geraakt of roller: de ander wint; allebei mis: opnieuw); scorehulp: vóór beurt 1 kiezen wie de toss won, zonder toss begint altijd geel |
+| 1.043 | 20 dec 2026 | Lichte en donkere weergave opnieuw afgestemd: beter contrast, gloed achter de spelleider, rustiger plaatjes in donker, duidelijke randen; tekstballon valt niet meer over het gezicht; scorevakken getint, nummer 1 gemarkeerd, toernooiduur op één rij; keuze Weergave (automatisch, licht, donker) onderaan het startscherm; kleuren werken ook op oudere telefoons |
+| 1.042 | 20 dec 2026 | Complete spelregels, Wie begint: opmerking over de toss bij het officiële toernooi (geel begint blijft de gewone regel) |
 | 1.041 | 19 dec 2026 | Geluidssignaal, trillen (Android) en melding als de tijd om is, ook op een ander scherm; scherm blijft aan zolang een klok loopt; na de laatste beurt vraagt de scorehulp om de uitslag in het schema te zetten; 7 teams wordt niet meer voorgesteld; lettertypen zelf meegeleverd (niets meer via Google); versienummer onderaan het startscherm; voorbereid op een aparte testomgeving |
 | 1.040 | 19 dec 2026 | Releasetest verwerkt. Namen na het kiezen worden overgenomen; nieuwe opzet wist oude beurten in de scorehulp; gewijzigde poule-uitslag: finale opnieuw invullen (met melding); scorehulp van een finale geeft geen leeg scherm meer; wissen vraagt altijd bevestiging; baannamen blijven bij het gekozen toernooi. Ook: terug naar dezelfde wedstrijd in het schema, horloge bij tijd om, lange teamnamen, geluid bij traag internet, menu bij directe links, geel/rood eerlijker verdeeld. Stemtest-pagina verwijderd |
 | 1.039 | 19 dec 2026 | Ingesproken uitleg: 'Schuiven, niet gooien' en 'Tellen' opnieuw opgenomen. Roller: je krijgt zelf geen punten, de tegenpartij wel (geen 'strafpunten' meer); Tellen: alleen het winnende team krijgt punten, en tijd om = lopende beurt afmaken. Nieuwe opnames worden bij een update altijd vers opgehaald |
